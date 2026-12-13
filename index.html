@@ -632,7 +632,7 @@ canvas.small-chart{width:100%!important;height:100%!important}
   </div>
 </div>
 <!-- Version badge -->
-<div style="position:fixed;bottom:6px;left:8px;font-size:.5rem;color:rgba(255,255,255,.2);font-family:monospace;z-index:999;pointer-events:none">v03.05-08:00</div>
+<div style="position:fixed;bottom:6px;left:8px;font-size:.5rem;color:rgba(255,255,255,.2);font-family:monospace;z-index:999;pointer-events:none">v13.12-fix</div>
 <!-- First-run sync banner -->
 <div id="syncBanner" style="display:none;background:linear-gradient(135deg,rgba(2,132,199,.12),rgba(2,132,199,.06));border-bottom:1px solid rgba(2,132,199,.25);padding:8px 14px;font-family:var(--font-mono);font-size:.62rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
   <span style="color:var(--blue);font-weight:700">☁️ Sync není nastaven</span>
@@ -2677,11 +2677,19 @@ function renderLog(){
 }
 
 // ── Kvartální Finnhub refresh (D/E, P/B, Payout) ─────────────
+// Pojistka: nikdy nespouštěj víc aktualizací fundamentů najednou
+let fundRefreshRunning = false;
 async function refreshFundamentalsFromFinnhub(force=false){
+  if(fundRefreshRunning) return;
   const token = getFinnhubKey();
   if(!token) return;
   const lastTs = parseInt(localStorage.getItem(FUND_TS_KEY)||'0');
   if(!force && Date.now()-lastTs < FUND_TTL_MS) return;
+  fundRefreshRunning = true;
+  try{ await refreshFundamentalsRun(token); }
+  finally{ fundRefreshRunning = false; }
+}
+async function refreshFundamentalsRun(token){
 
   const cache = JSON.parse(localStorage.getItem(FUND_CACHE_KEY)||'{}');
   let changed = 0;
@@ -3519,7 +3527,10 @@ setTimeout(()=>refreshDpsAll(), 2000);
 setInterval(()=>refreshDpsAll(), DPS_TTL_MS);
 // Kvartální refresh fundamentů z Finnhub
 setTimeout(()=>refreshFundamentalsFromFinnhub(), 3500);
-setInterval(()=>refreshFundamentalsFromFinnhub(), FUND_TTL_MS);
+// Pozn.: setInterval neumí víc než ~24,8 dne (2^31 ms) – delší hodnota přeteče
+// a časovač běží každou milisekundu. Proto kontrolujeme 1× denně; 90denní
+// interval hlídá samotná funkce přes FUND_TS_KEY.
+setInterval(()=>refreshFundamentalsFromFinnhub(), 24*60*60*1000);
 checkFirstDay();
 setInterval(checkFirstDay, 60*60*1000);
 setInterval(()=>{ checkAndSaveMonthlyDividend(); updateDividendDisplay(); }, 24*60*60*1000);
