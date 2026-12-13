@@ -1,8 +1,8 @@
-const CACHE = 'portfolio-v3';
+const CACHE = 'portfolio-v4';
 const SHELL = [
   './',
   './index.html',
-  'https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;600;700&display=swap',
+  'https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js'
 ];
 
@@ -31,7 +31,7 @@ self.addEventListener('fetch', e => {
 
   // GitHub API a ceny — vždy network, nikdy necachuj
   if(url.includes('api.github.com') || url.includes('finance.yahoo') ||
-     url.includes('allorigins') || url.includes('finnhub') ||
+     url.includes('allorigins') || url.includes('finnhub') || url.includes('generativelanguage') || url.includes('api.github.com') ||
      url.includes('stooq') || url.includes('alphavantage')) return;
 
   // Fonty a CDN — cache first

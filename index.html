@@ -9,37 +9,39 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Portfolio">
-<meta name="theme-color" content="#0284c7">
+<meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 html { font-size: 110% }
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#f0f4f8;
+  --bg:#f3f5f9;
   --card:#ffffff;
-  --border:#cbd5e1;
-  --text:#1e2a3a;
-  --muted:#64748b;
-  --green:#16a34a;
-  --red:#dc2626;
-  --yellow:#d97706;
-  --blue:#0284c7;
-  --font-mono:'DM Mono',monospace;
-  --font-ui:'Space Grotesk',sans-serif;
+  --card2:#eef2f7;
+  --border:#d9e0ea;
+  --text:#0f172a;
+  --muted:#5b6b82;
+  --green:#0f9f6e;
+  --red:#d64545;
+  --yellow:#b7791f;
+  --blue:#0369a1;
+  --font-mono:'Hanken Grotesk',system-ui,sans-serif;
+  --font-ui:'Hanken Grotesk',system-ui,sans-serif;
 }
 html.dark{
-  --bg:#0f172a;
-  --card:#1e293b;
-  --border:#334155;
-  --text:#e2e8f0;
-  --muted:#94a3b8;
-  --green:#22c55e;
-  --red:#f87171;
-  --yellow:#fbbf24;
-  --blue:#38bdf8;
+  --bg:#0b1220;
+  --card:#141e31;
+  --card2:#1b2740;
+  --border:#24324d;
+  --text:#e8eef8;
+  --muted:#8a9bb5;
+  --green:#3ddc97;
+  --red:#ff6b6b;
+  --yellow:#ffc56b;
+  --blue:#8fd3ff;
 }
 body{background:var(--bg);color:var(--text);font-family:var(--font-ui);min-height:100vh;transition:background .25s,color .25s}
 .card,.modal,.detail-panel{transition:background .25s,border-color .25s}
@@ -525,6 +527,157 @@ canvas.small-chart{width:100%!important;height:100%!important}
   body{padding-bottom:env(safe-area-inset-bottom)}
   .header{padding-top:max(10px, env(safe-area-inset-top))}
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   v14 — NOVÝ VZHLED
+═══════════════════════════════════════════════════════════════ */
+body{font-family:var(--font-ui);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;background:var(--bg)}
+button,input,select,textarea{font-family:var(--font-ui)}
+a{color:var(--blue)}
+
+/* Horní lišta */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.05rem;margin-right:auto;min-width:0}
+.brand img{width:28px;height:28px;border-radius:8px;flex:none}
+.tb-right{display:flex;align-items:center;gap:6px;min-width:0}
+.chip{font:600 .62rem var(--font-ui);padding:0 12px;height:34px;border-radius:999px;background:var(--card);border:1px solid var(--border);color:var(--muted);white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,var(--border))}
+.chip.ok::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green)}
+.chip.warn{color:var(--yellow)}
+.chip-add{background:var(--green);border-color:var(--green);color:#06281a}
+html:not(.dark) .chip-add{color:#fff}
+.icon-btn{width:38px;height:38px;flex:none;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.desk-only{display:none}
+@media(min-width:1024px){.desk-only{display:inline-flex}}
+@media(max-width:480px){.brand span{display:none}.topbar{gap:6px;padding-left:12px;padding-right:12px}.chip{padding:0 10px}}
+@media(max-width:360px){#ghSyncBtn{max-width:84px;overflow:hidden;text-overflow:ellipsis}}
+
+/* Spodní navigace */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:var(--card);border-top:1px solid var(--border);padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+.bnav button{background:none;border:0;color:var(--muted);font:600 .56rem var(--font-ui);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;cursor:pointer}
+.bnav button.on{color:var(--text)}
+.bnav button.on svg{color:var(--green)}
+.bnav .fab{width:50px;height:50px;min-height:0;margin:0 auto;border-radius:16px;background:var(--green);color:#06281a;font-size:30px;font-weight:300;line-height:1}
+html:not(.dark) .bnav .fab{color:#fff}
+body{padding-bottom:88px}
+@media(min-width:1024px){.bnav{display:none}body{padding-bottom:24px}}
+@media(max-width:1023px){.tab-hidden{display:none!important}}
+
+/* KPI */
+.kpi-row{gap:10px;padding:12px 12px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi{border-radius:16px;padding:12px 14px;min-width:0}
+.kpi:first-child{grid-column:1/-1;padding:16px 18px;background:linear-gradient(160deg,#e6f0fb,#f7fafe);border-color:#cfe0f3}
+html.dark .kpi:first-child{background:linear-gradient(160deg,#16324f,#122039);border-color:#22406a}
+.kpi-label{font-family:var(--font-ui);text-transform:none;letter-spacing:0;font-size:.62rem;font-weight:600}
+.kpi-val{font-family:var(--font-ui);font-weight:700;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi:first-child .kpi-val{font-size:2rem}
+.kpi-sub{font-family:var(--font-ui);font-size:.6rem}
+@media(min-width:600px){.kpi-row{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi:first-child{grid-column:auto;padding:14px 16px}.kpi:first-child .kpi-val,.kpi-val{font-size:1.5rem}}
+
+/* Karty */
+.card{border-radius:16px;background:var(--card)}
+.card-header{border-bottom:1px solid var(--border);padding:12px 16px}
+.card-title{font-family:var(--font-ui);text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:700;color:var(--text)}
+.main-grid{gap:10px}
+.side-stack{gap:10px}
+@media(min-width:1024px){
+  .main-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;max-width:1680px;margin:0 auto}
+  .kpi-row{max-width:1680px;margin:0 auto}
+  .side-stack{display:flex!important;flex-direction:column}
+  .pc-collapsible .card-body{max-height:none!important}
+  .pc-collapsible .card-header::after{display:none}
+}
+@media(min-width:1700px){
+  .side-stack{display:grid!important;grid-template-columns:1fr 1fr}
+  .side-stack .card{grid-column:auto!important}
+  .side-stack .card:first-child{grid-column:1/-1!important}
+}
+
+/* Tabulka pozic */
+.tbl{font-family:var(--font-ui)}
+.tbl th{font-weight:600}
+td.stale{color:var(--muted)!important}
+td.stale small{display:block;font-size:.52rem;opacity:.85}
+.sig{font-family:var(--font-ui);font-weight:700;letter-spacing:0;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.sig-strong{background:var(--green);color:#06281a;border-color:var(--green)}
+html:not(.dark) .sig-strong{color:#fff}
+.sig-wait{background:transparent;color:var(--muted);border:1px dashed var(--border)}
+.th-signal:hover::after{content:"Silný nákup = skóre ≥ 80 a pod férovou cenou · Koupit = skóre ≥ 65 · Držet = drahé nebo skóre 45–64 · Riziko = skóre < 45"}
+.detail-panel{background:var(--card2)}
+.d-val{font-family:var(--font-ui)}
+@media(max-width:479px){
+  .ticker-row{background:var(--card2)!important;border-radius:12px!important;padding:10px 12px!important}
+  .ticker-row td:nth-child(1){font-size:.85rem}
+  .ticker-row td:nth-child(1) span{margin-left:6px}
+  .ticker-row td.stale{flex-direction:column;align-items:flex-start!important}
+}
+
+/* Rozpad skóre a AI */
+.sb-wrap{gap:6px!important;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.d-label{text-transform:none;letter-spacing:0}
+.sb-row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:.64rem}
+.sb-row em{font-style:normal;color:var(--muted);font-size:.56rem}
+.sb-row b{text-align:right}
+.sb-bar{height:7px;border-radius:99px;background:var(--border);overflow:hidden}
+.sb-bar div{height:100%;border-radius:99px}
+.ai-box{gap:6px!important;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--border)}
+.ai-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ai-text{font-size:.72rem;line-height:1.6;margin:0}
+
+/* Měsíční dividenda */
+.dividend-box{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:14px}
+.dividend-label,.dividend-tax,.dividend-history{color:var(--muted)}
+.dividend-amount{font-family:var(--font-ui);color:var(--green)}
+.dividend-history{border-top-color:var(--border)}
+
+/* Kalendář */
+.cal-month{background:var(--card2);border-radius:10px}
+.cal-month-header{background:transparent}
+.cal-empty{color:var(--muted);opacity:.7}
+.cal-ticker-row{font-size:.56rem}
+
+/* Modaly a nastavení */
+.modal{background:var(--card);color:var(--text);max-height:92vh;overflow-y:auto}
+.modal h3{font-family:var(--font-ui);color:var(--text);font-size:15px;letter-spacing:0}
+.form-row input,.form-row select{font-family:var(--font-ui);font-size:16px}
+.btn-confirm{background:var(--green);color:#06281a;font:700 13px var(--font-ui);min-height:44px}
+html:not(.dark) .btn-confirm{color:#fff}
+.btn-cancel{font:600 13px var(--font-ui);min-height:44px;color:var(--text)}
+.sheet{width:460px;max-width:96vw;padding:20px 20px 22px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sheet-head h3{margin:0}
+.x{background:none;border:0;color:var(--muted);font-size:18px;width:40px;height:40px;cursor:pointer}
+.set-sec{font-size:.62rem;font-weight:700;color:var(--muted);margin:18px 0 2px}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);font-size:.74rem}
+.set-row small,.set-col small{display:block;color:var(--muted);font-size:.6rem;margin-top:2px;line-height:1.45}
+.set-col{display:flex;flex-direction:column;gap:6px;padding:10px 0;font-size:.74rem}
+.set-col input,.sheet textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px}
+.sheet textarea{font-family:ui-monospace,monospace;font-size:13px;resize:vertical;margin-top:6px}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn2{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);font:600 .68rem var(--font-ui);cursor:pointer;white-space:nowrap}
+.btn2.pri{background:var(--green);border-color:var(--green);color:#06281a}
+html:not(.dark) .btn2.pri{color:#fff}
+.btn2:disabled{opacity:.6}
+.btn2.on{border-color:var(--green);color:var(--green)}
+.muted-s{color:var(--muted);font-size:.64rem;line-height:1.5}
+.lead-s{color:var(--muted);font-size:.74rem;line-height:1.55;margin:4px 0 14px}
+.warn-s{color:var(--yellow);font-size:.64rem;margin-top:12px}
+.lab-s{display:block;font-size:.64rem;color:var(--muted);margin-top:12px}
+.neg{color:var(--red)}
+.ver{color:var(--muted);font-size:.6rem;margin-top:18px;text-align:center}
+.wiz-opt{display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:8px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);cursor:pointer}
+.wiz-opt b{display:block;font-size:.78rem}
+.wiz-opt span{display:block;font-size:.64rem;color:var(--muted);margin-top:3px;line-height:1.45}
+.wiz-opt:hover,.wiz-opt:focus-visible{border-color:var(--green);outline:none}
+.qr-box{background:#fff;border-radius:12px;padding:10px;margin:6px auto 4px;max-width:260px}
+.qr-box svg{display:block;width:100%;height:auto}
+.qr-box .muted-s{color:#334155}
+#imVideo{width:100%;border-radius:12px;margin-bottom:10px;background:#000}
+#imScanBtn{width:100%}
+#toast{background:var(--card2);color:var(--text);border-color:var(--border);font-family:var(--font-ui);bottom:100px;white-space:normal;max-width:90vw;text-align:center}
+@media(min-width:1024px){#toast{bottom:24px}}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -618,28 +771,86 @@ canvas.small-chart{width:100%!important;height:100%!important}
   </div>
 </div>
 
-  <div class="header-actions">
-    <span style="font-size:.7rem;font-family:var(--font-mono);font-weight:600;color:var(--text);margin-right:auto;letter-spacing:.05em">💹 Portfolio</span>
-    <span id="nextUpdateBadge">📅 --</span>
-    <span id="statusBadge">—</span>
-    <span id="apiKeyPill" style="font-size:.6rem;font-family:var(--font-mono);color:var(--green);border:1px solid var(--green);border-radius:12px;padding:3px 8px">🔑 API ✅</span>
-    <button class="pill pill-add" onclick="openModal()">➕ PŘIDAT TITUL</button>
-    <button class="pill" onclick="fetchAll()">↻ Refresh</button>
-    <button class="pill" id="autoPill" onclick="toggleAuto()">⏱ Auto</button>
-    <button class="pill-dark" onclick="openDataModal()" title="Čerstvost dat & ruční editace">📋 Data</button>
-    <button class="pill-dark" id="ghSyncBtn" onclick="openGhModal()" title="GitHub synchronizace">☁️ Sync</button>
-    <button class="pill-dark" id="darkBtn" onclick="toggleDark()" title="Tmavý / světlý režim">🌙</button>
+<header class="topbar">
+  <div class="brand"><img src="./icon-192.png" alt=""><span>Portfolio</span></div>
+  <div class="tb-right">
+    <button id="statusBadge" class="chip" onclick="fetchAll(true)">—</button>
+    <button id="ghSyncBtn" class="chip" onclick="syncChipClick()" title="Synchronizace mezi zařízeními">☁️ Sync</button>
+    <button class="chip chip-add desk-only" onclick="openModal()">+ Přidat titul</button>
+    <button class="icon-btn" onclick="openSettings()" title="Nastavení" aria-label="Nastavení">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+<div id="syncBanner" style="display:none"></div>
+
+<!-- Nastavení -->
+<div class="modal-overlay" id="setOverlay" onclick="if(event.target===this)closeSettings()">
+  <div class="modal sheet">
+    <div class="sheet-head"><h3>Nastavení</h3><button class="x" onclick="closeSettings()" aria-label="Zavřít">✕</button></div>
+
+    <div class="set-sec">Ceny a data</div>
+    <div class="set-row"><span>Automatické obnovení cen<small>každých 30 minut, jen když je burza otevřená</small></span><button class="btn2" id="autoPill" onclick="toggleAuto()">⏱ Auto</button></div>
+    <div class="set-row"><span>Čerstvost dat a ruční úpravy<small>NAV, krytí dividendy, bezriziková sazba</small></span><button class="btn2" onclick="closeSettings();openDataModal()">Otevřít</button></div>
+    <div class="set-row"><span>Limit Finnhub API<small id="apiQuota">—</small></span><span id="apiKeyPill" class="muted-s">Finnhub</span></div>
+    <div class="set-row"><span>Měsíční záznam dividend</span><span id="nextUpdateBadge" class="muted-s">—</span></div>
+
+    <div class="set-sec">Synchronizace</div>
+    <div class="set-row"><span>GitHub<small id="setSyncState">—</small></span><button class="btn2" onclick="closeSettings();openGhModal()">Nastavit</button></div>
+    <div class="set-row"><span>Přenést na jiné zařízení<small>QR kód s přístupem ke GitHubu a Gemini</small></span><button class="btn2" onclick="closeSettings();openTransfer()">Zobrazit QR</button></div>
+    <div class="set-row"><span>Načíst z jiného zařízení<small>naskenovat QR nebo vložit kód</small></span><button class="btn2" onclick="closeSettings();openImport()">Načíst</button></div>
+
+    <div class="set-sec">AI shrnutí (Google Gemini)</div>
+    <div class="set-col">
+      <label for="geminiKeyInput">API klíč</label>
+      <input id="geminiKeyInput" type="password" autocomplete="off" placeholder="AIza…">
+      <small>Zdarma na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Klíč zůstane jen v tomto zařízení – na GitHub se nikdy neukládá.</small>
+      <div class="row-btns"><button class="btn2 pri" onclick="saveGeminiKey()">Uložit</button><button class="btn2" onclick="testGemini()">Vyzkoušet</button></div>
+      <div id="geminiStatus" class="muted-s"></div>
+    </div>
+
+    <div class="set-sec">Vzhled</div>
+    <div class="set-row"><span>Tmavý / světlý režim</span><button class="btn2" id="darkBtn" onclick="toggleDark()">🌙</button></div>
+    <div class="ver" id="verLabel"></div>
   </div>
 </div>
-<!-- Version badge -->
-<div style="position:fixed;bottom:6px;left:8px;font-size:.5rem;color:rgba(255,255,255,.2);font-family:monospace;z-index:999;pointer-events:none">v13.12-fix</div>
-<!-- First-run sync banner -->
-<div id="syncBanner" style="display:none;background:linear-gradient(135deg,rgba(2,132,199,.12),rgba(2,132,199,.06));border-bottom:1px solid rgba(2,132,199,.25);padding:8px 14px;font-family:var(--font-mono);font-size:.62rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-  <span style="color:var(--blue);font-weight:700">☁️ Sync není nastaven</span>
-  <span style="color:var(--muted)">Chceš mít portfolio dostupné na PC, telefonu i tabletu?</span>
-  <button onclick="openGhModal();document.getElementById('syncBanner').style.display='none'" class="pill pill-add" style="font-size:.58rem;padding:3px 10px">Nastavit synchronizaci →</button>
-  <button onclick="document.getElementById('syncBanner').style.display='none';localStorage.setItem('syncBannerDismissed','1')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.7rem;margin-left:auto">✕</button>
+
+<!-- Průvodce synchronizací -->
+<div class="modal-overlay" id="wizOverlay" onclick="if(event.target===this)closeWizard(true)">
+  <div class="modal sheet">
+    <div class="sheet-head"><h3>Propojit zařízení</h3><button class="x" onclick="closeWizard(true)" aria-label="Zavřít">✕</button></div>
+    <p class="lead-s">Portfolio se načítá z GitHubu (<b id="wizRepo">repozitář</b>). Bez propojení ho tady jen čtete – změny se neuloží na ostatní zařízení.</p>
+    <button class="wiz-opt" onclick="closeWizard(true);openImport()"><b>Mám aplikaci propojenou jinde</b><span>Na druhém zařízení otevři Nastavení → Přenést na jiné zařízení a naskenuj QR nebo vlož kód.</span></button>
+    <button class="wiz-opt" onclick="closeWizard(true);openGhModal()"><b>Zadat GitHub token</b><span>Jednorázově vytvoř token s právem Contents: Read &amp; Write.</span></button>
+    <button class="wiz-opt" onclick="closeWizard(true)"><b>Teď ne</b><span>Data se jen zobrazí. Propojit můžeš kdykoli přes ☁️ nahoře.</span></button>
+  </div>
 </div>
+
+<!-- Přenos na jiné zařízení -->
+<div class="modal-overlay" id="trOverlay" onclick="if(event.target===this)closeTransfer()">
+  <div class="modal sheet">
+    <div class="sheet-head"><h3>Přenést na jiné zařízení</h3><button class="x" onclick="closeTransfer()" aria-label="Zavřít">✕</button></div>
+    <p class="lead-s">Naskenuj QR telefonem (fotoaparátem nebo v aplikaci přes Načíst z jiného zařízení), nebo zkopíruj kód a vlož ho tam.</p>
+    <div id="trQr" class="qr-box"></div>
+    <textarea id="trCode" readonly rows="3"></textarea>
+    <div class="row-btns"><button class="btn2 pri" onclick="copyTransfer()">Kopírovat kód</button><button class="btn2" onclick="closeTransfer()">Hotovo</button></div>
+    <p class="warn-s">Kód obsahuje přístup k vašemu GitHubu a Gemini. Neposílejte ho nikomu dalšímu.</p>
+  </div>
+</div>
+
+<!-- Načíst z jiného zařízení -->
+<div class="modal-overlay" id="imOverlay" onclick="if(event.target===this)closeImport()">
+  <div class="modal sheet">
+    <div class="sheet-head"><h3>Načíst z jiného zařízení</h3><button class="x" onclick="closeImport()" aria-label="Zavřít">✕</button></div>
+    <video id="imVideo" playsinline muted style="display:none"></video>
+    <button class="btn2" id="imScanBtn" onclick="startScan()">Naskenovat QR kód</button>
+    <label for="imCode" class="lab-s">nebo vlož kód</label>
+    <textarea id="imCode" rows="3" placeholder="PF1.…" oninput="parseImport()"></textarea>
+    <div id="imPreview" class="muted-s"></div>
+    <div class="row-btns"><button class="btn2 pri" id="imApply" style="display:none" onclick="applyImport()">Použít nastavení</button><button class="btn2" onclick="closeImport()">Zrušit</button></div>
+  </div>
+</div>
+
 <!-- GitHub Sync Modal -->
 <div class="modal-overlay" id="ghModalOverlay" onclick="if(event.target===this)closeGhModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:120;align-items:center;justify-content:center;overflow-y:auto;padding:16px">
   <div class="modal" style="max-width:480px;width:95vw;position:relative;margin:auto">
@@ -759,16 +970,16 @@ canvas.small-chart{width:100%!important;height:100%!important}
   </div>
 </div>
 
-<div class="kpi-row">
+<div class="kpi-row" data-tab-of="prehled">
   <div class="kpi"><div class="kpi-label">Portfolio</div><div class="kpi-val" id="kpiVal">—</div><div class="kpi-sub" id="kpiSub">loading…</div></div>
-  <div class="kpi"><div class="kpi-label">Dividendy měsíc</div><div class="kpi-val green" id="kpiMonthlyNet">—</div><div class="kpi-sub" id="kpiAnnualNet">—/rok (netto)</div></div>
-  <div class="kpi"><div class="kpi-label">Div. výnos</div><div class="kpi-val" id="kpiYield">—</div><div class="kpi-sub">portfolio weighted</div></div>
-  <div class="kpi"><div class="kpi-label">Avg Score</div><div class="kpi-val" id="kpiScore">—</div><div class="kpi-sub" id="kpiScoreSub">composite</div></div>
+  <div class="kpi"><div class="kpi-label">Čistá dividenda / měsíc</div><div class="kpi-val green" id="kpiMonthlyNet">—</div><div class="kpi-sub" id="kpiAnnualNet">—/rok (netto)</div></div>
+  <div class="kpi"><div class="kpi-label">Dividendový výnos</div><div class="kpi-val" id="kpiYield">—</div><div class="kpi-sub">vážený hodnotou</div></div>
+  <div class="kpi"><div class="kpi-label">Průměrné skóre</div><div class="kpi-val" id="kpiScore">—</div><div class="kpi-sub" id="kpiScoreSub">—</div></div>
 </div>
 
 <div class="main-grid">
 
-  <div class="card">
+  <div class="card" data-tab-of="pozice">
     <div class="card-header"><span class="card-title">Pozice</span><span style="font-size:.65rem;" id="posCount">— holdings</span></div>
     <div style="overflow-x:auto">
     <table class="tbl">
@@ -782,14 +993,14 @@ canvas.small-chart{width:100%!important;height:100%!important}
       <span style="font-size:.65rem;">Rozpočet</span>
       <input class="buy-input" id="budgetInput" type="number" value="1000" min="50" step="50">
       <span style="font-size:.65rem;">USD</span>
-      <button class="btn-green" onclick="autopilot()">🤖 Auto Buy</button>
+      <button class="btn-green" onclick="autopilot()">Auto Buy</button>
     </div>
   </div>
 
   <div class="side-stack">
 
-    <div class="card">
-      <div class="card-header"><span class="card-title">💰 Měsíční dividenda (čistá)</span></div>
+    <div class="card" data-tab-of="prehled dividendy">
+      <div class="card-header"><span class="card-title">Měsíční dividenda (čistá)</span></div>
       <div class="dividend-box">
         <div class="dividend-label" id="currentMonthLabel">AKTUÁLNÍ MĚSÍC</div>
         <div class="dividend-amount" id="currentMonthDiv">—</div>
@@ -800,9 +1011,9 @@ canvas.small-chart{width:100%!important;height:100%!important}
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-tab-of="dividendy">
       <div class="card-header">
-        <span class="card-title">📊 Historie dividend</span>
+        <span class="card-title">Historie dividend</span>
         <div style="display:flex;gap:4px" id="histFilterBtns">
           <button onclick="setHistFilter(1)" id="hf1" class="pill" style="font-size:.52rem;padding:2px 7px">1M</button>
           <button onclick="setHistFilter(6)" id="hf6" class="pill" style="font-size:.52rem;padding:2px 7px">6M</button>
@@ -815,27 +1026,27 @@ canvas.small-chart{width:100%!important;height:100%!important}
       <div class="chart-wrap-small"><canvas id="dividendChart" class="small-chart"></canvas></div>
     </div>
 
-    <div class="card">
+    <div class="card" data-tab-of="dividendy">
       <div class="card-header">
-        <span class="card-title">📅 Dividendový kalendář</span>
+        <span class="card-title">Dividendový kalendář</span>
         <span style="font-size:.6rem;color:var(--muted);font-family:var(--font-mono)" id="calYearLabel"></span>
       </div>
       <div id="divCalendar" style="padding:10px 12px 14px"></div>
     </div>
 
-    <div class="card">
-      <div class="card-header"><span class="card-title">🤖 Autopilot TOP 3</span></div>
+    <div class="card" data-tab-of="prehled">
+      <div class="card-header"><span class="card-title">Autopilot – TOP 3</span></div>
       <div class="autopilot-result" id="apResult"><span style="color:var(--muted)">Stiskni Auto Buy →</span></div>
     </div>
 
-    <div class="card">
-      <div class="card-header"><span class="card-title">⚠️ Alerty</span></div>
+    <div class="card" data-tab-of="prehled analyza">
+      <div class="card-header"><span class="card-title">Upozornění</span></div>
       <div class="alerts-list" id="alertsBox"></div>
     </div>
 
-    <div class="card">
+    <div class="card" data-tab-of="analyza">
       <div class="card-header">
-        <span class="card-title">🥧 Složení portfolia</span>
+        <span class="card-title">Složení portfolia</span>
         <span style="font-size:.6rem;color:var(--muted);font-family:var(--font-mono)">aktuální vs. cíl</span>
       </div>
       <div class="sector-inner">
@@ -848,9 +1059,9 @@ canvas.small-chart{width:100%!important;height:100%!important}
       </div>
     </div>
 
-    <div class="card pc-collapsible" id="card-rebalance">
+    <div class="card pc-collapsible" id="card-rebalance" data-tab-of="analyza">
       <div class="card-header" onclick="togglePcCard('card-rebalance')">
-        <span class="card-title">🎯 Doporučení — kam nakoupit</span>
+        <span class="card-title">Kam nakoupit</span>
         <span style="font-size:.6rem;color:var(--muted);font-family:var(--font-mono)">vs. cílová váha</span>
       </div>
       <div class="card-body">
@@ -858,9 +1069,9 @@ canvas.small-chart{width:100%!important;height:100%!important}
       </div>
     </div>
 
-    <div class="card pc-collapsible" id="card-hist">
+    <div class="card pc-collapsible" id="card-hist" data-tab-of="analyza">
       <div class="card-header" onclick="togglePcCard('card-hist')">
-        <span class="card-title">📈 Vývoj hodnoty portfolia</span>
+        <span class="card-title">Vývoj hodnoty portfolia</span>
       </div>
       <div class="card-body">
       <div class="chart-wrap"><canvas id="histChart" class="mini"></canvas></div>
@@ -871,6 +1082,13 @@ canvas.small-chart{width:100%!important;height:100%!important}
 </div>
 
 <div id="toast"></div>
+<nav class="bnav" aria-label="Sekce">
+  <button data-tab="prehled" onclick="setTab('prehled')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Přehled</button>
+  <button data-tab="pozice" onclick="setTab('pozice')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Pozice</button>
+  <button class="fab" onclick="openModal()" aria-label="Přidat titul">+</button>
+  <button data-tab="dividendy" onclick="setTab('dividendy')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Dividendy</button>
+  <button data-tab="analyza" onclick="setTab('analyza')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analýza</button>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
@@ -880,6 +1098,541 @@ if(typeof Chart === 'undefined'){
 }
 </script>
 <script>
+
+// ═══════════════════════════════════════════════════════════════
+// v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
+//        Gemini, místní ukládání, přenos nastavení, záložky
+// ═══════════════════════════════════════════════════════════════
+const APP_VERSION = 'v14.0';
+const DAY_MS = 864e5;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function escHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtUSD(n, d = 2){
+  if(n == null || isNaN(n)) return '—';
+  return Number(n).toLocaleString('cs-CZ', {minimumFractionDigits:d, maximumFractionDigits:d}) + ' $';
+}
+function ageText(ts){
+  if(!ts) return 'výchozí cena';
+  const m = Math.round((Date.now() - ts) / 60000);
+  if(m < 1) return 'teď';
+  if(m < 60) return 'před ' + m + ' min';
+  const h = Math.round(m / 60);
+  if(h < 48) return 'před ' + h + ' h';
+  return 'před ' + Math.round(h / 24) + ' dny';
+}
+function hhmm(ts){
+  const d = new Date(ts);
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+// ── Obchodní hodiny NYSE (9:30–16:00 New York, po–pá, bez svátků) ──
+const NYSE_HOLIDAYS = [
+  '2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25',
+  '2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24'
+];
+function nyParts(d){
+  const o = {};
+  new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', hour12:false, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'})
+    .formatToParts(d).forEach(p => o[p.type] = p.value);
+  return {y:+o.year, mo:+o.month, d:+o.day, h:(+o.hour) % 24, mi:+o.minute};
+}
+function marketState(now = Date.now()){
+  try{
+    const p = nyParts(new Date(now));
+    const wall = Date.UTC(p.y, p.mo-1, p.d, p.h, p.mi);
+    const off = wall - Math.floor(now / 60000) * 60000;        // posun New York vs. UTC
+    const today = new Date(Date.UTC(p.y, p.mo-1, p.d));
+    const isTrading = dt => { const w = dt.getUTCDay(); return w !== 0 && w !== 6 && !NYSE_HOLIDAYS.includes(dt.toISOString().slice(0,10)); };
+    const mins = p.h * 60 + p.mi;
+    const open = isTrading(today) && mins >= 570 && mins < 960;
+    let d = today, lastClose = 0;
+    for(let i = 0; i < 10; i++){
+      const close = d.getTime() + 16*3600e3 - off;
+      if(isTrading(d) && close <= now){ lastClose = close; break; }
+      d = new Date(d.getTime() - DAY_MS);
+    }
+    return {open, lastClose};
+  }catch(e){ return {open:true, lastClose:0}; }
+}
+// Cena je „živá“, když je z doby otevřené burzy (max. 15 min) nebo z doby po posledním zavření
+function quoteFresh(ts, ms = marketState()){
+  if(!ts) return false;
+  return ms.open ? (Date.now() - ts < 15*60000) : ts >= ms.lastClose;
+}
+function quoteCacheValid(ts, ms = marketState()){
+  if(!ts) return false;
+  return ms.open ? (Date.now() - ts < 10*60000) : ts >= ms.lastClose;
+}
+function isFresh(t){ return quoteFresh(priceTs[t]); }
+
+// ── Fronta požadavků na Finnhub: max. 50 za minutu, pauza při 429 ──
+const FH_BASE = 'https://finnhub.io/api/v1/';
+const FH_LIMIT = 50, FH_WINDOW = 60000;
+const FH_CACHE_KEY = 'fhCache_v1';
+let fhCalls = [], fhPausedUntil = 0;
+const fhInflight = {};
+
+function fhCacheAll(){ try{ return JSON.parse(localStorage.getItem(FH_CACHE_KEY) || '{}'); }catch(e){ return {}; } }
+function fhCacheSet(key, data){
+  try{
+    const c = fhCacheAll(), now = Date.now();
+    c[key] = {ts:now, data};
+    for(const k in c) if(now - c[k].ts > 7*DAY_MS) delete c[k];
+    localStorage.setItem(FH_CACHE_KEY, JSON.stringify(c));
+  }catch(e){}
+}
+async function fhSlot(){
+  for(;;){
+    const now = Date.now();
+    if(now < fhPausedUntil){ await sleep(fhPausedUntil - now + 50); continue; }
+    fhCalls = fhCalls.filter(ts => now - ts < FH_WINDOW);
+    if(fhCalls.length < FH_LIMIT){ fhCalls.push(now); return; }
+    await sleep(FH_WINDOW - (now - fhCalls[0]) + 50);
+  }
+}
+function fhForbidden(path){
+  try{ const f = JSON.parse(localStorage.getItem('fhForbidden') || '{}'); return f[path] && Date.now() - f[path] < 7*DAY_MS; }catch(e){ return false; }
+}
+function fhForbid(path){
+  try{ const f = JSON.parse(localStorage.getItem('fhForbidden') || '{}'); f[path] = Date.now(); localStorage.setItem('fhForbidden', JSON.stringify(f)); }catch(e){}
+}
+function fhUsage(){
+  const now = Date.now();
+  return {used: fhCalls.filter(ts => now - ts < FH_WINDOW).length, paused: now < fhPausedUntil};
+}
+// ttl > 0 = výsledek se ukládá do cache v localStorage
+async function fhGet(path, params = {}, ttl = 0){
+  const token = getFinnhubKey();
+  if(!token) return null;
+  const key = path + '?' + new URLSearchParams(params).toString();
+  const cached = fhCacheAll()[key];
+  if(ttl > 0 && cached && Date.now() - cached.ts < ttl) return cached.data;
+  if(fhForbidden(path)) return cached ? cached.data : null;   // placený endpoint – nevolej znovu
+  if(fhInflight[key]) return fhInflight[key];
+  const job = (async () => {
+    await fhSlot();
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), 10000);
+    try{
+      const r = await fetch(FH_BASE + key + '&token=' + token, {signal: ctl.signal});
+      if(r.status === 429){ fhPausedUntil = Date.now() + 60000; return cached ? cached.data : null; }
+      if(r.status === 403){ fhForbid(path); return cached ? cached.data : null; }
+      if(!r.ok) return cached ? cached.data : null;
+      const data = await r.json();
+      if(ttl > 0) fhCacheSet(key, data);
+      return data;
+    }catch(e){
+      // Finnhub při překročení limitu neposílá CORS hlavičku → prohlížeč hlásí síťovou chybu
+      if(e.name !== 'AbortError') fhPausedUntil = Math.max(fhPausedUntil, Date.now() + 30000);
+      return cached ? cached.data : null;
+    }finally{
+      clearTimeout(tm);
+      delete fhInflight[key];
+    }
+  })();
+  fhInflight[key] = job;
+  return job;
+}
+
+// ── Cache cen (přežije restart, nese čas) ──
+const QUOTE_CACHE_KEY = 'quoteCache_v1';
+function loadQuoteCache(){
+  try{
+    const c = JSON.parse(localStorage.getItem(QUOTE_CACHE_KEY) || '{}');
+    const ms = marketState();
+    for(const [t, q] of Object.entries(c)){
+      if(q && q.p > 0){ prices[t] = q.p; priceTs[t] = q.ts; livePrices[t] = quoteFresh(q.ts, ms); }
+    }
+  }catch(e){}
+}
+function saveQuote(t, p, ts){
+  try{
+    const c = JSON.parse(localStorage.getItem(QUOTE_CACHE_KEY) || '{}');
+    c[t] = {p, ts};
+    localStorage.setItem(QUOTE_CACHE_KEY, JSON.stringify(c));
+  }catch(e){}
+}
+
+function priceCell(t, price){
+  const ts = priceTs[t];
+  if(isFresh(t)) return `<td title="Živá cena · ${fmtTs(ts)}">${fmtUSD(price)}</td>`;
+  return `<td class="stale" title="Stará cena – čekám na živou">${fmtUSD(price)}<small>${ageText(ts)}</small></td>`;
+}
+
+function updateStatusBadge(){
+  const el = document.getElementById('statusBadge');
+  if(!el) return;
+  const ms = marketState();
+  const tks = portfolio.tickers;
+  const fresh = tks.filter(isFresh).length;
+  const last = Math.max(0, ...tks.map(t => priceTs[t] || 0));
+  el.classList.toggle('ok', fresh === tks.length && tks.length > 0);
+  el.classList.toggle('warn', fresh < tks.length);
+  if(fhUsage().paused) el.textContent = 'Limit API · čekám';
+  else if(!tks.length) el.textContent = '—';
+  else if(fresh === tks.length) el.textContent = (ms.open ? 'Živě · ' : 'Zavřeno · ') + hhmm(last);
+  else if(fresh > 0) el.textContent = 'Ceny ' + fresh + '/' + tks.length;
+  else el.textContent = 'Staré ceny';
+  el.title = ms.open ? 'Burza v New Yorku je otevřená' : 'Burza v New Yorku je zavřená – ceny se neobnovují';
+}
+
+function updateKpiSub(st){
+  const el = document.getElementById('kpiSub');
+  if(!el) return;
+  const pieces = portfolio.tickers.reduce((a, t) => a + (portfolio.qty[t] || 0), 0);
+  if(!portfolio.tickers.length) el.textContent = 'Přidej první titul tlačítkem +';
+  else if(!pieces) el.textContent = 'Zadej počty kusů v detailu titulu';
+  else {
+    const fresh = portfolio.tickers.filter(isFresh).length;
+    el.textContent = portfolio.tickers.length + ' titulů · ' + (fresh === portfolio.tickers.length ? 'živé ceny' : 'živé ceny ' + fresh + '/' + portfolio.tickers.length);
+  }
+}
+
+function sigText(sig){
+  const s = String(sig);
+  if(s.includes('TRAP')) return 'Past na výnos';
+  if(s.includes('STRONG')) return 'Silný nákup';
+  if(s.includes('BUY')) return 'Koupit';
+  if(s.includes('HOLD')) return 'Držet';
+  if(s.includes('RISK')) return 'Riziko';
+  return s;
+}
+
+function scoreBreakdown(t, s){
+  const sec = portfolio.sectors[t] || 'Other';
+  const rows = [
+    ['Krytí dividendy', s.coverageScore, 25],
+    ['Zadlužení', s.deScore, 20],
+    [sec === 'BDC' ? 'Výplata vs. NII' : 'Výplatní poměr', s.payoutScore, 15],
+    ['Růst dividendy', s.growthScore, 15],
+    ['Výnos', s.yieldScore, 10],
+    ['Ocenění', s.valuationScore, 10],
+    ['Stabilita sektoru', s.stabilityScore, 5]
+  ];
+  const col = v => v >= 75 ? 'var(--green)' : v >= 50 ? 'var(--yellow)' : 'var(--red)';
+  return `<div class="d-item sb-wrap" style="grid-column:1/-1">
+    <span class="d-label">Z čeho se skládá skóre ${s.score}/100${s.trap ? ' · −20 za past na výnos' : ''}</span>
+    ${rows.map(r => `<div class="sb-row"><span>${r[0]} <em>${r[2]} %</em></span><div class="sb-bar"><div style="width:${Math.round(r[1])}%;background:${col(r[1])}"></div></div><b>${Math.round(r[1])}</b></div>`).join('')}
+  </div>`;
+}
+
+// ── Gemini (AI shrnutí – jen text, nikdy čísla do skóre) ──
+const GEMINI_KEY_LS = 'geminiKey', GEMINI_MODEL_LS = 'geminiModel', AI_SUM_LS = 'aiSummaries_v1';
+function geminiKey(){ return localStorage.getItem(GEMINI_KEY_LS) || ''; }
+async function geminiModel(key){
+  try{
+    const c = JSON.parse(localStorage.getItem(GEMINI_MODEL_LS) || 'null');
+    if(c && c.name && Date.now() - c.ts < 7*DAY_MS) return c.name;
+  }catch(e){}
+  let name = 'gemini-2.5-flash';
+  try{
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':key}});
+    if(r.ok){
+      const d = await r.json();
+      const ok = (d.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => String(m.name).replace('models/', ''));
+      const ver = n => parseFloat((n.match(/^gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
+      const stable = ok.filter(n => /^gemini-\d+(\.\d+)?-flash$/.test(n)).sort((a, b) => ver(b) - ver(a));
+      if(stable.length) name = stable[0];
+      else if(ok.includes('gemini-flash-latest')) name = 'gemini-flash-latest';
+    }
+  }catch(e){}
+  localStorage.setItem(GEMINI_MODEL_LS, JSON.stringify({name, ts:Date.now()}));
+  return name;
+}
+async function geminiAsk(prompt){
+  const key = geminiKey();
+  if(!key) throw new Error('Chybí Gemini API klíč (Nastavení → AI shrnutí)');
+  const model = await geminiModel(key);
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json', 'x-goog-api-key':key},
+    body: JSON.stringify({contents:[{role:'user', parts:[{text:prompt}]}], generationConfig:{temperature:0.3}})
+  });
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok){
+    if(r.status === 404) localStorage.removeItem(GEMINI_MODEL_LS);
+    throw new Error((d.error && d.error.message) || ('HTTP ' + r.status));
+  }
+  const text = ((d.candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+  if(!text) throw new Error('Gemini nevrátil text');
+  return {text, model};
+}
+function aiSummaries(){ try{ return JSON.parse(localStorage.getItem(AI_SUM_LS) || '{}'); }catch(e){ return {}; } }
+function aiBlock(t){
+  const s = aiSummaries()[t];
+  const body = s
+    ? `<p class="ai-text">${escHtml(s.text).replace(/\n+/g, '<br>')}</p><span class="d-label">${escHtml(s.model)} · ${fmtTs(s.ts)} · není to investiční doporučení</span>`
+    : `<span class="d-label">Krátké slovní shrnutí z dat aplikace. Čísla do skóre AI nemění.</span>`;
+  return `<div class="d-item ai-box" style="grid-column:1/-1" onclick="event.stopPropagation()">
+    <div class="ai-head"><b>AI shrnutí</b><button class="btn2" id="aiBtn-${t}" onclick="event.stopPropagation();aiSummarize('${t}')">${s ? 'Obnovit' : 'Vytvořit shrnutí'}</button></div>
+    ${body}
+  </div>`;
+}
+async function aiSummarize(t){
+  const btn = document.getElementById('aiBtn-' + t);
+  if(!geminiKey()){ openSettings('gemini'); toast('Nejdřív vlož Gemini API klíč'); return; }
+  if(btn){ btn.disabled = true; btn.textContent = 'Přemýšlím…'; }
+  try{
+    const s = calculateScore(t), f = fundamentals[t] || {}, y = yfData[t] || {};
+    const fvr = (()=>{ try{ return fairValueRange(t); }catch(e){ return null; } })();
+    const [sig] = getSignal(s.score, s.trap, getSectorDiff(t), getFVValuation(t));
+    const data = {
+      ticker: t, sektor: portfolio.sectors[t] || 'Other',
+      cena_usd: +getPrice(t).toFixed(2), cena_je_aktualni: isFresh(t),
+      dividenda_rocne_usd: +(dividendData[t] || 0).toFixed(3), vynos_pct: +s.yield.toFixed(2),
+      rust_dividendy_pct: +s.growth.toFixed(1),
+      kryti_dividendy: f.niiCoverage ?? null, dluh_k_vlastnimu_jmeni: f.de ?? null,
+      vyplatni_pomer: f.payout ?? null, cena_k_NAV: f.pNav ?? null, pe: f.pe ?? null,
+      beta: y.beta ?? null, max_52t: y.high52 ?? null, min_52t: y.low52 ?? null,
+      ferova_hodnota_usd: fvr ? {od:+fvr.low.toFixed(2), do:+fvr.high.toFixed(2), metoda:fvr.method} : null,
+      skore_aplikace: s.score,
+      slozky_skore_0_100: {kryti:s.coverageScore, zadluzeni:s.deScore, vyplata:s.payoutScore, rust:s.growthScore, vynos:s.yieldScore, oceneni:s.valuationScore, stabilita:s.stabilityScore},
+      past_na_vynos: s.trap, signal_aplikace: sigText(sig)
+    };
+    const prompt = `Jsi věcný analytik dividendových akcií. Napiš česky 4–6 krátkých vět o titulu ${t} pro soukromého investora.
+Použij POUZE data níže z aplikace. Nevymýšlej žádná nová čísla, data ani zprávy; když něco chybí, napiš, že to v datech není.
+Zaměř se na: udržitelnost dividendy, hlavní rizika, co znamená skóre a signál aplikace.
+Nedávej pokyn koupit ani prodat – nejde o investiční doporučení. Bez nadpisů a odrážek.
+Data (JSON): ${JSON.stringify(data)}`;
+    const res = await geminiAsk(prompt);
+    const all = aiSummaries();
+    all[t] = {text: res.text.slice(0, 2000), ts: Date.now(), model: res.model};
+    localStorage.setItem(AI_SUM_LS, JSON.stringify(all));
+    const el = document.getElementById('detail-' + t);
+    if(el && el.classList.contains('open')) el.innerHTML = renderDetail(t);
+  }catch(e){
+    if(btn){ btn.disabled = false; btn.textContent = 'Zkusit znovu'; }
+    toast('AI: ' + e.message);
+  }
+}
+function saveGeminiKey(){
+  const v = document.getElementById('geminiKeyInput').value.trim();
+  if(v) localStorage.setItem(GEMINI_KEY_LS, v); else localStorage.removeItem(GEMINI_KEY_LS);
+  localStorage.removeItem(GEMINI_MODEL_LS);
+  document.getElementById('geminiStatus').textContent = v ? 'Klíč uložen v tomto zařízení.' : 'Klíč odstraněn.';
+}
+async function testGemini(){
+  const st = document.getElementById('geminiStatus');
+  saveGeminiKey();
+  st.textContent = 'Zkouším…';
+  try{
+    const r = await geminiAsk('Odpověz jedním slovem: funguje');
+    st.textContent = 'Funguje ✓ · model ' + r.model;
+  }catch(e){ st.textContent = 'Chyba: ' + e.message; }
+}
+
+// ── Místní uložení portfolia (dřív se data po restartu ztrácela) ──
+const LOCAL_KEY = 'portfolio_local_v1', LOCAL_META = 'portfolio_local_meta';
+let _applyingLocal = false;
+function localMeta(){ try{ return JSON.parse(localStorage.getItem(LOCAL_META) || '{}'); }catch(e){ return {}; } }
+function saveLocalState(dirty, src){
+  if(_applyingLocal) return;
+  try{
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(ghSerialize()));
+    const m = localMeta();
+    if(dirty === true) m.dirty = true;
+    if(dirty === false) m.dirty = false;
+    if(src) m.src = src;
+    localStorage.setItem(LOCAL_META, JSON.stringify(m));
+  }catch(e){}
+}
+function loadLocalState(){
+  try{
+    const raw = localStorage.getItem(LOCAL_KEY);
+    if(!raw) return false;
+    _applyingLocal = true;
+    const ok = ghApply(JSON.parse(raw));
+    _applyingLocal = false;
+    if(ok) loadDpsCache();
+    return ok;
+  }catch(e){ _applyingLocal = false; return false; }
+}
+// Bez tokenu: načti veřejný data.json ze stejného webu (jen čtení)
+async function loadPublicData(){
+  if(ghConfigured()) return;
+  try{
+    const r = await fetch('./data.json?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    const data = await r.json();
+    const m = localMeta();
+    const hasLocal = !!localStorage.getItem(LOCAL_KEY);
+    if(hasLocal && (m.dirty || m.src === data._savedAt)) { updateGhBtn(m.dirty ? '☁️ neuloženo' : '☁️ jen čtení'); return; }
+    if(ghApply(data)){
+      saveLocalState(false, data._savedAt);
+      loadDpsCache();
+      render();
+      updateGhBtn('☁️ jen čtení');
+      toast('Načteno portfolio z GitHubu (uloženo ' + fmtTs(Date.parse(data._savedAt)) + ')');
+      fetchAll();
+    }
+  }catch(e){}
+}
+function syncChipClick(){ ghConfigured() ? openGhModal() : openWizard(); }
+function ghGuess(){
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  const repo = location.pathname.split('/').filter(Boolean)[0] || '';
+  return {user: m ? m[1] : '', repo: m ? repo : ''};
+}
+
+// ── Průvodce synchronizací ──
+function openWizard(){
+  const g = ghGuess();
+  const el = document.getElementById('wizRepo');
+  if(el) el.textContent = g.user && g.repo ? g.user + '/' + g.repo : 'váš repozitář';
+  document.getElementById('wizOverlay').classList.add('open');
+}
+function closeWizard(done){
+  document.getElementById('wizOverlay').classList.remove('open');
+  if(done) localStorage.setItem('syncWizardDone', '1');
+}
+function maybeShowSyncWizard(){
+  if(ghConfigured() || localStorage.getItem('syncWizardDone')) return;
+  if(document.querySelector('.modal-overlay.open')) return;
+  openWizard();
+}
+
+// ── Přenos nastavení QR kódem / textem ──
+function b64uEnc(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function b64uDec(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
+function transferCode(){
+  const c = ghConfig();
+  const o = {v:1};
+  if(ghConfigured()) o.gh = {user:c.user, repo:c.repo, token:c.token};
+  if(geminiKey()) o.gk = geminiKey();
+  return 'PF1.' + b64uEnc(JSON.stringify(o));
+}
+function loadScript(src){
+  return new Promise((res, rej) => {
+    if(document.querySelector(`script[src="${src}"]`)) return res();
+    const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+async function openTransfer(){
+  const box = document.getElementById('trQr'), txt = document.getElementById('trCode');
+  document.getElementById('trOverlay').classList.add('open');
+  if(!ghConfigured() && !geminiKey()){
+    box.innerHTML = '<p class="muted-s">Na tomto zařízení zatím není co přenést – nejdřív nastav GitHub token nebo Gemini klíč.</p>';
+    txt.value = ''; return;
+  }
+  const code = transferCode();
+  const url = location.origin + location.pathname + '#import=' + code;
+  txt.value = code;
+  box.innerHTML = '<p class="muted-s">Generuji QR…</p>';
+  try{
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
+    const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    box.innerHTML = qr.createSvgTag({cellSize:4, margin:3, scalable:true});
+  }catch(e){ box.innerHTML = '<p class="muted-s">QR se nepodařilo vytvořit – použij text níže.</p>'; }
+}
+function closeTransfer(){ document.getElementById('trOverlay').classList.remove('open'); }
+async function copyTransfer(){
+  const v = document.getElementById('trCode').value;
+  try{ await navigator.clipboard.writeText(v); toast('Kód zkopírován'); }
+  catch(e){ const t = document.getElementById('trCode'); t.select(); document.execCommand && document.execCommand('copy'); toast('Kód zkopírován'); }
+}
+let _pendingImport = null, _scanStream = null;
+function openImport(prefill){
+  document.getElementById('imOverlay').classList.add('open');
+  document.getElementById('imCode').value = prefill || '';
+  document.getElementById('imPreview').innerHTML = '';
+  document.getElementById('imApply').style.display = 'none';
+  document.getElementById('imScanBtn').style.display = ('BarcodeDetector' in window && navigator.mediaDevices) ? '' : 'none';
+  _pendingImport = null;
+  if(prefill) parseImport();
+}
+function closeImport(){ stopScan(); document.getElementById('imOverlay').classList.remove('open'); }
+function parseImport(){
+  const raw = document.getElementById('imCode').value.trim();
+  const prev = document.getElementById('imPreview');
+  _pendingImport = null;
+  document.getElementById('imApply').style.display = 'none';
+  const m = raw.match(/PF1\.([A-Za-z0-9_-]+)/);
+  if(!m){ prev.innerHTML = '<span class="neg">Kód nerozpoznán – má začínat „PF1.“</span>'; return; }
+  try{
+    const o = JSON.parse(b64uDec(m[1]));
+    _pendingImport = o;
+    const rows = [];
+    if(o.gh) rows.push('GitHub: <b>' + escHtml(o.gh.user) + '/' + escHtml(o.gh.repo) + '</b> s tokenem ••••' + escHtml(String(o.gh.token).slice(-4)));
+    if(o.gk) rows.push('Gemini API klíč: <b>ano</b>');
+    if(!rows.length) rows.push('Kód neobsahuje žádné nastavení.');
+    prev.innerHTML = rows.join('<br>');
+    if(o.gh || o.gk) document.getElementById('imApply').style.display = '';
+  }catch(e){ prev.innerHTML = '<span class="neg">Kód je poškozený.</span>'; }
+}
+function applyImport(){
+  const o = _pendingImport;
+  if(!o) return;
+  if(o.gh && o.gh.user && o.gh.repo && o.gh.token){
+    localStorage.setItem(GH_USER_KEY, o.gh.user);
+    localStorage.setItem(GH_REPO_KEY, o.gh.repo);
+    localStorage.setItem(GH_TOKEN_KEY, o.gh.token);
+    localStorage.removeItem(GH_SHA_KEY);
+  }
+  if(o.gk){ localStorage.setItem(GEMINI_KEY_LS, o.gk); localStorage.removeItem(GEMINI_MODEL_LS); }
+  localStorage.setItem('syncWizardDone', '1');
+  closeImport();
+  toast('Nastavení načteno');
+  if(ghConfigured()){ ghPull(true); startGhPolling(); }
+}
+async function startScan(){
+  const v = document.getElementById('imVideo');
+  try{
+    _scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    v.srcObject = _scanStream; v.style.display = 'block'; await v.play();
+    const det = new BarcodeDetector({formats:['qr_code']});
+    const loop = async () => {
+      if(!_scanStream) return;
+      try{
+        const codes = await det.detect(v);
+        if(codes.length){
+          document.getElementById('imCode').value = codes[0].rawValue;
+          stopScan(); parseImport(); return;
+        }
+      }catch(e){}
+      setTimeout(loop, 300);
+    };
+    loop();
+  }catch(e){ toast('Kamera není dostupná: ' + e.message); stopScan(); }
+}
+function stopScan(){
+  if(_scanStream){ _scanStream.getTracks().forEach(t => t.stop()); _scanStream = null; }
+  const v = document.getElementById('imVideo'); if(v){ v.srcObject = null; v.style.display = 'none'; }
+}
+function handleImportHash(){
+  if(!location.hash.startsWith('#import=')) return;
+  const code = decodeURIComponent(location.hash.slice(8));
+  history.replaceState(null, '', location.pathname + location.search);   // token nezůstane v adrese
+  openImport(code);
+}
+
+// ── Nastavení ──
+function openSettings(section){
+  document.getElementById('geminiKeyInput').value = geminiKey();
+  document.getElementById('geminiStatus').textContent = geminiKey() ? 'Klíč je uložen v tomto zařízení.' : '';
+  const c = ghConfig();
+  document.getElementById('setSyncState').textContent = ghConfigured() ? c.user + '/' + c.repo + ' · ukládá se' : 'jen čtení z GitHubu';
+  const u = fhUsage();
+  document.getElementById('apiQuota').textContent = (u.paused ? 'pauza po překročení limitu · ' : '') + u.used + ' / ' + FH_LIMIT + ' požadavků za minutu';
+  document.getElementById('setOverlay').classList.add('open');
+  if(section === 'gemini') setTimeout(() => document.getElementById('geminiKeyInput').focus(), 50);
+}
+function closeSettings(){ document.getElementById('setOverlay').classList.remove('open'); }
+
+// ── Záložky (telefon a tablet) ──
+function setTab(name){
+  document.body.dataset.tab = name;
+  document.querySelectorAll('[data-tab-of]').forEach(el => el.classList.toggle('tab-hidden', !el.dataset.tabOf.split(' ').includes(name)));
+  document.querySelectorAll('.bnav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  try{ localStorage.setItem('activeTab', name); }catch(e){}
+  if(window.innerWidth < 1024) window.scrollTo(0, 0);
+  setTimeout(() => window.dispatchEvent(new Event('resize')), 30);
+}
 
 // ═══════════════════════════════════════════════════════════════
 // 📅 DIVIDENDOVÉ KALENDÁŘE
@@ -1224,11 +1977,11 @@ function updateDividendDisplay(){
   
   const MONTH_NAMES_CZ = ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
   document.getElementById('currentMonthLabel').textContent = MONTH_NAMES_CZ[currentMonthIdx].toUpperCase();
-  document.getElementById('currentMonthDiv').textContent = '$' + currentMonthGross.toFixed(2);
-  document.getElementById('netMonth').textContent = '$' + avgNetMonthly.toFixed(2);
-  document.getElementById('netYear').textContent = '$' + totalNetYear.toFixed(2) + ' / rok (netto)';
-  document.getElementById('kpiMonthlyNet').textContent = '$' + avgNetMonthly.toFixed(2);
-  document.getElementById('kpiAnnualNet').textContent = '$' + totalNetYear.toFixed(2) + '/rok (netto)';
+  document.getElementById('currentMonthDiv').textContent = fmtUSD(currentMonthGross);
+  document.getElementById('netMonth').textContent = fmtUSD(avgNetMonthly);
+  document.getElementById('netYear').textContent = fmtUSD(totalNetYear) + ' / rok (netto)';
+  document.getElementById('kpiMonthlyNet').textContent = fmtUSD(avgNetMonthly);
+  document.getElementById('kpiAnnualNet').textContent = fmtUSD(totalNetYear,0) + ' / rok netto';
 
   const history = loadDividendHistory();
   if(history.length > 0){
@@ -1333,7 +2086,7 @@ function renderDividendChart(historyData){
   }
   window.dividendChartInstance = new Chart(ctx,{
     type:'bar',
-    data:{ labels:months, datasets:[{ label:'Čistá dividenda (po 15%)', data:netDivs, backgroundColor:'#16a34a', borderRadius:6, borderColor:'#0d6e2e', borderWidth:1 }] },
+    data:{ labels:months, datasets:[{ label:'Čistá dividenda (po 15%)', data:netDivs, backgroundColor:'#2bb37e', borderRadius:6, borderColor:'#2bb37e', borderWidth:1 }] },
     options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:ctx=>' $'+ctx.raw.toFixed(2) } } }, scales:{ y:{ ticks:{ callback:v=>'$'+v.toFixed(0) } } } }
   });
 }
@@ -1389,10 +2142,7 @@ function toggleDetail(t){
     if(yfData[t]._local){
       const token=getFinnhubKey();
       if(!token) return;
-      Promise.all([
-        fetch('https://finnhub.io/api/v1/stock/metric?symbol='+t+'&metric=all&token='+token).then(r=>r.ok?r.json():null).catch(()=>null),
-        fetch('https://finnhub.io/api/v1/stock/profile2?symbol='+t+'&token='+token).then(r=>r.ok?r.json():null).catch(()=>null)
-      ]).then(([q,met])=>{
+      Promise.all([fhGet('stock/metric',{symbol:t,metric:'all'},DAY_MS), fhGet('stock/profile2',{symbol:t},DAY_MS)]).then(([q,met])=>{
         if(!q||!q.metric) return;
         const m=q.metric||{};
         // Enrichment
@@ -1694,10 +2444,11 @@ function renderDetail(t){
 
   let items='';
 
+  items += scoreBreakdown(t, s);
   items += dItem('Sektor',              sec,                                    'var(--blue)');
-  items += dItem('Hodnota pozice',      '$'+posVal.toLocaleString('cs-CZ',{maximumFractionDigits:0}), 'var(--text)');
+  items += dItem('Hodnota pozice',      fmtUSD(posVal,0), 'var(--text)');
   items += dItem('Počet kusů',          portfolio.qty[t]||0,                    'var(--text)');
-  items += dItem('Roční dividenda',     '$'+annualDiv.toFixed(0),               'var(--green)');
+  items += dItem('Roční dividenda',     fmtUSD(annualDiv,0),               'var(--green)');
   items += dItem('Dividendový výnos',   s.yield.toFixed(2)+'%',                 s.yield>9?'var(--red)':'var(--green)');
   items += dItem('Růst dividendy',      growthPct+'% p.a.',                     'var(--muted)');
 
@@ -1803,16 +2554,19 @@ function renderDetail(t){
     </span>
   </div>`;
 
+  items += aiBlock(t);
   return items;
 }
 
 function render(){
   const st = stats();
-  document.getElementById('kpiVal').textContent = '$' + st.total.toLocaleString();
-  document.getElementById('kpiYield').textContent = st.yield.toFixed(1)+'%';
+  document.getElementById('kpiVal').textContent = fmtUSD(st.total,0);
+  updateKpiSub(st);
+  updateStatusBadge();
+  document.getElementById('kpiYield').textContent = st.yield.toLocaleString('cs-CZ',{minimumFractionDigits:1,maximumFractionDigits:1})+'\u00a0%';
   document.getElementById('kpiScore').textContent = st.avgScore;
-  document.getElementById('kpiScoreSub').textContent = st.avgScore>=70?'🟢 výborné':st.avgScore>=55?'🟡 dobré':'🔴 rizikové';
-  document.getElementById('posCount').textContent = portfolio.tickers.length+' holdings';
+  document.getElementById('kpiScoreSub').textContent = st.avgScore>=70?'výborné':st.avgScore>=55?'dobré':'rizikové';
+  document.getElementById('posCount').textContent = portfolio.tickers.length+' titulů';
   updateDividendDisplay();
 
   let html = '';
@@ -1836,23 +2590,24 @@ function render(){
     const bar = `<div class="score-wrap"><span style="color:${sObj.score>=75?'#16a34a':sObj.score>=50?'#d97706':'#dc2626'}">${sObj.score}</span><div class="score-bar"><div class="score-fill" style="width:${sObj.score}%;background:${sObj.score>=75?'#16a34a':sObj.score>=50?'#d97706':'#dc2626'}"></div></div></div>`;
     // Badge pokud je nadváha a signál byl potlačen
     const overweight = diff < -2;
-    const sigCell = overweight
-      ? `<span class="sig ${sigC}">${sig}</span><span style="font-size:.52rem;color:var(--red);margin-left:3px;display:block;line-height:1.2">▲nadváha</span>`
-      : `<span class="sig ${sigC}">${sig}</span>`;
+    let sigCell = overweight
+      ? `<span class="sig ${sigC}">${sigText(sig)}</span><span style="font-size:.52rem;color:var(--red);margin-left:3px;display:block;line-height:1.2">▲ nadváha sektoru</span>`
+      : `<span class="sig ${sigC}">${sigText(sig)}</span>`;
+    if(!isFresh(t)) sigCell = '<span class="sig sig-wait" title="Signál se spočítá z živé ceny">čeká na cenu</span>';
 
     const avgCost = portfolio.avgCost[t] || null;
     const plVal = avgCost ? (price - avgCost) * qty : null;
     const plPct = avgCost ? ((price - avgCost) / avgCost * 100) : null;
     const plColor = plVal === null ? 'var(--muted)' : plVal >= 0 ? 'var(--green)' : 'var(--red)';
     const plText = plVal === null ? '—' :
-      `${plVal >= 0 ? '+' : ''}$${(plVal).toFixed(0)}<br><span style="font-size:.55rem">${plPct >= 0 ? '+' : ''}${plPct.toFixed(1)}%</span>`;
-    const costText = avgCost ? `$${avgCost.toFixed(2)}` : '<span style="color:var(--muted);font-size:.6rem">—</span>';
+      `${plVal >= 0 ? '+' : ''}${fmtUSD(plVal,0)}<br><span style="font-size:.55rem">${plPct >= 0 ? '+' : ''}${plPct.toFixed(1)}%</span>`;
+    const costText = avgCost ? fmtUSD(avgCost) : '<span style="color:var(--muted);font-size:.6rem">—</span>';
 
     html += `<tr class="ticker-row" onclick="toggleDetail('${t}')">
       <td>${t}<br><span style="font-size:.58rem;color:var(--muted)">${portfolio.sectors[t]||'Other'}</span></td>
-      <td title="${livePrices[t]===false?'záložní cena (API nedostupné)':'live cena'}">${livePrices[t]===false?'<span style="color:var(--muted)" title="záložní cena">~</span>':''}$${price.toFixed(2)}</td>
-      <td>$${dps.toFixed(2)}</td>
-      <td style="color:${sObj.yield>9?'var(--red)':sObj.yield>=5?'var(--green)':'var(--muted)'}">${sObj.yield.toFixed(1)}%</td>
+      ${priceCell(t, price)}
+      <td>${fmtUSD(dps)}</td>
+      <td style="color:${sObj.yield>9?'var(--red)':sObj.yield>=5?'var(--green)':'var(--muted)'}">${sObj.yield.toLocaleString('cs-CZ',{minimumFractionDigits:1,maximumFractionDigits:1})} %</td>
       <td>${costText}</td>
       <td style="color:${plColor}">${plText}</td>
       <td>${bar}</td>
@@ -1964,7 +2719,7 @@ function autopilot(){
       </div>
       <div class="ab-info">
         <div style="display:flex;align-items:center;gap:5px">
-          <span class="sig ${r.sigC}" style="font-size:.58rem">${r.sig}</span>
+          <span class="sig ${r.sigC}" style="font-size:.58rem">${sigText(r.sig)}</span>
           <span class="ab-rebal ${rebalClass}">${rebalText}</span>
         </div>
         <div style="font-size:.6rem;color:var(--muted);margin-top:1px">
@@ -2020,7 +2775,7 @@ function confirmAutoBuy(){
     <div><div style="color:var(--muted);font-size:.58rem;text-transform:uppercase;letter-spacing:.06em">Investováno</div><div style="font-size:1.1rem;font-weight:700">$${totalCost.toFixed(2)}</div></div>
     <div><div style="color:var(--muted);font-size:.58rem;text-transform:uppercase;letter-spacing:.06em">Cena / ks</div><div style="font-weight:600">$${price.toFixed(2)}</div></div>
     <div><div style="color:var(--muted);font-size:.58rem;text-transform:uppercase;letter-spacing:.06em">Celkem v portfoliu</div><div style="font-weight:600">${newQty} ks</div></div>
-    <div><div style="color:var(--muted);font-size:.58rem;text-transform:uppercase;letter-spacing:.06em">Signál</div><div><span class="sig ${sigC}" style="font-size:.65rem">${sig}</span></div></div>
+    <div><div style="color:var(--muted);font-size:.58rem;text-transform:uppercase;letter-spacing:.06em">Signál</div><div><span class="sig ${sigC}" style="font-size:.65rem">${sigText(sig)}</span></div></div>
     <div><div style="color:var(--muted);font-size:.58rem;text-transform:uppercase;letter-spacing:.06em">Skóre</div><div style="font-weight:700;color:${sObj.score>=75?'var(--green)':sObj.score>=50?'var(--yellow)':'var(--red)'}">${sObj.score}/100</div></div>
     <div><div style="color:var(--muted);font-size:.58rem;text-transform:uppercase;letter-spacing:.06em">Roční DPS</div><div style="font-weight:600">$${(getDPS(t)*newQty).toFixed(2)}</div></div>
     <div><div style="color:var(--muted);font-size:.58rem;text-transform:uppercase;letter-spacing:.06em">Výnos</div><div style="font-weight:600">${sObj.yield.toFixed(1)}%</div></div>
@@ -2047,16 +2802,18 @@ function renderAutopilotTop3(){
   const el = document.getElementById('apResult');
   if(!el || !portfolio.tickers.length) return;
   const ranked = portfolio.tickers
+    .filter(x=>isFresh(x))
     .map(x=>({t:x, score:calculateScore(x).score, p:getPrice(x)}))
     .sort((a,b)=>b.score-a.score)
     .slice(0,3);
-  el.innerHTML = `<div style="color:var(--muted);font-size:.58rem;margin-bottom:6px">TOP skóre — doporučeno ke koupi</div>`
+  if(!ranked.length){ el.innerHTML = '<span style="color:var(--muted)">Čekám na živé ceny…</span>'; return; }
+  el.innerHTML = `<div style="color:var(--muted);font-size:.58rem;margin-bottom:6px">Nejvyšší skóre s živou cenou</div>`
     + ranked.map((r,i)=>{
       const [s,sc]=getSignal(r.score,false,undefined,getFVValuation(r.t));
       return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;${i<2?'border-bottom:1px solid var(--border)':''}">
         <span style="font-weight:700">${r.t}</span>
         <div style="display:flex;align-items:center;gap:6px">
-          <span class="sig ${sc}" style="font-size:.55rem">${s}</span>
+          <span class="sig ${sc}" style="font-size:.55rem">${sigText(s)}</span>
           <span style="color:${r.score>=75?'var(--green)':r.score>=50?'var(--yellow)':'var(--red)'}">skóre ${r.score}</span>
         </div>
       </div>`;
@@ -2275,7 +3032,7 @@ function renderRebalance(){
           ${highlight ? 'title="Klikni pro Auto Buy"' : ''}"
           ${clickable ? `onclick="openAutoBuyFor('${tk.t}')" title="Klikni → Auto Buy"` : ''}>
           <span style="font-weight:600;font-family:var(--font-mono);font-size:.65rem${clickable?';text-decoration:underline dotted':''}">${tk.t}</span>
-          <span class="sig ${tk.sigC}" style="font-size:.52rem;padding:1px 4px">${tk.sig.replace(' 🟢','').replace(' ✅','').replace(' ⏸️','').replace(' 🔴','').replace(' ⚠️','')}</span>
+          <span class="sig ${tk.sigC}" style="font-size:.52rem;padding:1px 4px">${sigText(tk.sig)}</span>
           ${clickable ? '<span style="font-size:.5rem;color:var(--green)">🛒</span>' : ''}
         </span>`;
       }).join('');
@@ -2354,9 +3111,8 @@ const timeout=(ms)=>new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')
 // ── API klíče ─────────────────────────────────────────────────
 const FMP_KEY       = 'HCLdtiqzdr6XkZgzZXVGF9iwz1yMrFJS';
 const FINNHUB_KEY   = 'd7nhirhr01qppri4t8r0d7nhirhr01qppri4t8rg';
-const ANTHROPIC_KEY = '';
 
-function getApiKey(){ return ANTHROPIC_KEY; }
+function getApiKey(){ return ''; }
 function getFinnhubKey(){ return FINNHUB_KEY; }
 function getFmpKey(){ return FMP_KEY; }
 function openApiKeyModal(){}
@@ -2370,45 +3126,35 @@ function updateApiKeyPill(){
   pill.title='Yahoo Finance ✅';
 }
 async function fetchPriceFromFinnhub(ticker){
-  const token = getFinnhubKey();
-  if(!token) return null;
-  try{
-    const resp = await Promise.race([
-      fetch('https://finnhub.io/api/v1/quote?symbol='+ticker+'&token='+token),
-      timeout(8000)
-    ]);
-    if(!resp.ok) return null;
-    const d = await resp.json();
-    return d.c > 0 ? d.c : (d.pc > 0 ? d.pc : null);
-  }catch(e){ return null; }
+  const d = await fhGet('quote', {symbol:ticker}, 0);
+  if(!d) return null;
+  const p = d.c > 0 ? d.c : (d.pc > 0 ? d.pc : null);
+  if(p){
+    const ts = Date.now();
+    prices[ticker] = p; priceTs[ticker] = ts; livePrices[ticker] = true;
+    saveQuote(ticker, p, ts);
+  }
+  return p;
 }
 async function fetchOne(t){ return {price:portfolio.fallback[t],live:false}; }
-async function fetchAll(){
+async function fetchAll(force){
   if(fetchBusy) return;
-  fetchBusy=true; let liveCount=0;
-  document.getElementById('statusBadge').textContent='📡 Načítám ceny…';
-
-  // Postupné načítání cen — 300ms mezi tickery
-  for(let i=0; i<portfolio.tickers.length; i++){
-    const t = portfolio.tickers[i];
-    const p = await fetchPriceFromFinnhub(t).catch(()=>null);
-    if(p){ prices[t]=p; livePrices[t]=true; priceTs[t]=Date.now(); liveCount++; }
-    else { livePrices[t]=false; }
-    if(i < portfolio.tickers.length-1) await new Promise(r=>setTimeout(r,300));
+  fetchBusy = true;
+  try{
+    const ms = marketState();
+    // Ceny stahuj jen když nejsou aktuální (zavřená burza = stačí cena po zavření)
+    const need = portfolio.tickers.filter(t => !quoteCacheValid(priceTs[t], ms) || (force === true && Date.now() - (priceTs[t]||0) > 60000));
+    const badge = document.getElementById('statusBadge');
+    if(need.length && badge) badge.textContent = 'Načítám ceny…';
+    for(const t of need) await fetchPriceFromFinnhub(t).catch(() => null);
+    render();
+    // Fundamenty – z cache (24 h), takže se reálně stahují max. 1× denně
+    portfolio.tickers.forEach((t, i) => setTimeout(() => fetchFundamentals(t), i * 250));
+    if(force === true && !need.length) toast(ms.open ? 'Ceny jsou aktuální' : 'Burza je zavřená – ceny jsou z posledního obchodování');
+  }finally{
+    fetchBusy = false;
+    updateStatusBadge();
   }
-
-  render();
-  // Rozlož fundamentals requesty — 1 ticker každých 1.2s
-  portfolio.tickers.forEach((t, i) => {
-    setTimeout(() => fetchFundamentals(t), i * 1200);
-  });
-  const now=new Date();
-  const timeStr=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
-  const total=portfolio.tickers.length;
-  if(liveCount===total) document.getElementById('statusBadge').textContent='LIVE · '+timeStr;
-  else if(liveCount>0) document.getElementById('statusBadge').textContent='ČÁSTEČNĚ '+liveCount+'/'+total+' · '+timeStr;
-  else document.getElementById('statusBadge').textContent='⚠️ OFFLINE · záložní ceny';
-  fetchBusy=false;
   dailySnapshot();
 }
 
@@ -2418,7 +3164,7 @@ function toggleAuto(){
   const pill=document.getElementById('autoPill');
   if(autoOn){
     pill.classList.add('on'); pill.textContent='⏱ Auto ON';
-    autoTimer=setInterval(fetchAll,30*60*1000);
+    autoTimer=setInterval(()=>{ if(marketState().open) fetchAll(); },30*60*1000);
     toast('⏱ Auto-refresh každých 30 min');
   } else {
     pill.classList.remove('on'); pill.textContent='⏱ Auto';
@@ -2474,11 +3220,9 @@ async function fetchPriceForAdd(ticker){
 async function fetchFundamentals(t){
   const token=getFinnhubKey(); if(!token) return false;
   try{
-    const [qR,mR]=await Promise.all([
-      fetch('https://finnhub.io/api/v1/stock/metric?symbol='+t+'&metric=all&token='+token),
-      fetch('https://finnhub.io/api/v1/stock/profile2?symbol='+t+'&token='+token)
-    ]);
-    const q=qR.ok?await qR.json():{},met=mR.ok?await mR.json():{};
+    const [q0,m0]=await Promise.all([fhGet('stock/metric',{symbol:t,metric:'all'},DAY_MS), fhGet('stock/profile2',{symbol:t},DAY_MS)]);
+    if(!q0 && !m0) return false;
+    const q=q0||{},met=m0||{};
     const m=q.metric||{};
     yfData[t]={pe:m.peNormalizedAnnual||m.peTTM||null,pb:m.pbAnnual||m.pbQuarterly||null,beta:m.beta||null,yieldYH:m.dividendYieldIndicatedAnnual||null,payoutRatio:m.payoutRatioAnnual||null,exDiv:m.exDividendDate||null,high52:m['52WeekHigh']||null,low52:m['52WeekLow']||null,targetPrice:null,recommendation:null,industry:met.finnhubIndustry||null,sector:met.finnhubIndustry||null,marketCap:met.marketCapitalization?met.marketCapitalization*1e6:null};
     return true;
@@ -2511,67 +3255,33 @@ async function fetchAnalystData(t){
 }
 
 async function fetchFundamentalsForAdd(ticker){
-  const aiDiv = document.getElementById('aiStatus');
-  aiDiv.textContent = '🤖 AI zjišťuje fundamenty…';
-  pendingFundamentals = null;
-  pendingDivMonths = null;
-  pendingDivGrowth = null;
-  try {
-    const sector = document.getElementById('addSector').value;
-    const prompt = `You are a financial data assistant. Return ONLY a JSON object (no markdown, no explanation) with fundamental data for the stock ticker "${ticker}" (sector: ${sector}).
-
-The JSON must have exactly these fields:
-{
-  "pe": <P/E ratio or P/AFFO for REITs, number>,
-  "de": <debt-to-equity ratio for regular stocks, regulatory debt/equity for BDCs, net debt/EBITDA for REITs, number>,
-  "payout": <dividend payout ratio as decimal e.g. 0.75, or FCF payout for negative-equity companies>,
-  "sectorStability": <0.0-1.0, higher = more stable/defensive sector>,
-  "niiCoverage": <NII/DPS coverage ratio for BDCs, AFFO/dividend coverage for REITs, FCF/dividend for others, number>,
-  "pNav": <price/NAV ratio for BDCs and REITs, null for others>,
-  "divMonths": <array of month numbers 1-12 when dividends are paid, e.g. [3,6,9,12] for quarterly March/June/Sep/Dec>,
-  "divGrowthPct": <annual dividend growth rate as decimal e.g. 0.04 for 4%>,
-  "dividendFrequency": <"monthly" or "quarterly" or "annual">
-}
-
-Use the most recent available data (2024-2025). If data is unavailable, use reasonable defaults. Return only the JSON object.`;
-
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 500,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-    const result = await response.json();
-    const text = result.content?.[0]?.text || '';
-    const clean = text.replace(/```json|```/g, '').trim();
-    const parsed = JSON.parse(clean);
-
+  const st = document.getElementById('aiStatus');
+  st.textContent = 'Načítám data z Finnhubu…';
+  pendingFundamentals = null; pendingDivMonths = null; pendingDivGrowth = null;
+  try{
+    const met = await fhGet('stock/metric', {symbol:ticker, metric:'all'}, DAY_MS);
+    if(!met || !met.metric) throw new Error('bez dat');
+    const m = met.metric;
+    const deRaw = m.debtToEquityAnnual ?? m['totalDebt/totalEquityAnnual'];
     pendingFundamentals = {
-      pe: parsed.pe ?? 15,
-      de: parsed.de ?? 1.0,
-      payout: parsed.payout ?? 0.7,
-      sectorStability: parsed.sectorStability ?? 0.6,
-      niiCoverage: parsed.niiCoverage ?? 1.0,
-      pNav: parsed.pNav ?? null
+      pe: m.peNormalizedAnnual || m.peTTM || 15,
+      de: deRaw ? +(+deRaw).toFixed(2) : 1.0,
+      payout: m.payoutRatioAnnual ? +(m.payoutRatioAnnual/100).toFixed(3) : 0.7,
+      sectorStability: 0.6, niiCoverage: 1.0, pNav: null
     };
-    pendingDivMonths = parsed.divMonths ?? [1,4,7,10];
-    pendingDivGrowth = parsed.divGrowthPct ?? 0.03;
-
-    // Vyplň yield field pokud je prázdný
-    const yieldField = document.getElementById('addYield');
-    if(!yieldField.value && parsed.niiCoverage){
-      // Neodhadujeme yield — uživatel zadá sám
-    }
-
-    aiDiv.innerHTML = `✅ AI načetlo: NII cov. <b>${pendingFundamentals.niiCoverage.toFixed(2)}×</b> · D/E <b>${pendingFundamentals.de.toFixed(2)}</b> · payout <b>${(pendingFundamentals.payout*100).toFixed(0)}%</b> · div ${parsed.divMonths?.length === 12 ? 'měsíčně' : 'čtvrtletně'}`;
-  } catch(e) {
-    aiDiv.textContent = '⚠️ AI fundamenty nedostupné — použity výchozí hodnoty';
-    pendingFundamentals = {pe:15, de:1.0, payout:0.7, sectorStability:0.6, niiCoverage:1.0, pNav:null};
+    // Termíny výplat bezplatné API neposkytuje → čtvrtletně, upravit jde ručně
     pendingDivMonths = [1,4,7,10];
-    pendingDivGrowth = 0.03;
+    pendingDivGrowth = m.dividendGrowthRate5Y ? Math.max(-0.1, Math.min(0.15, m.dividendGrowthRate5Y / 100)) : 0.03;
+    const dps = m.dividendIndicatedAnnual || m.dividendPerShareTTM || 0;
+    const yEl = document.getElementById('addYield');
+    const pr = parseFloat(document.getElementById('addPrice').value);
+    if(dps > 0 && pr > 0 && !yEl.value) yEl.value = (dps / pr * 100).toFixed(2);
+    else if(!yEl.value && m.currentDividendYieldTTM) yEl.value = (+m.currentDividendYieldTTM).toFixed(2);
+    st.innerHTML = `Z Finnhubu: dividenda <b>${dps ? fmtUSD(dps) : '—'}</b> ročně · D/E <b>${pendingFundamentals.de}</b> · výplatní poměr <b>${Math.round(pendingFundamentals.payout*100)} %</b>.<br>Krytí dividendy, NAV a měsíce výplat doplň ručně (Nastavení → Čerstvost dat).`;
+  }catch(e){
+    st.textContent = 'Data z Finnhubu nedostupná – použity výchozí hodnoty, doplň je ručně.';
+    pendingFundamentals = {pe:15, de:1.0, payout:0.7, sectorStability:0.6, niiCoverage:1.0, pNav:null};
+    pendingDivMonths = [1,4,7,10]; pendingDivGrowth = 0.03;
   }
 }
 
@@ -2697,15 +3407,15 @@ async function refreshFundamentalsRun(token){
 
   for(const t of portfolio.tickers){
     try{
-      const r = await fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${t}&metric=all&token=${token}`);
-      if(!r.ok) continue;
-      const data = await r.json();
+      const data = await fhGet('stock/metric', {symbol:t, metric:'all'}, DAY_MS);
+      if(!data) continue;
       const m = data.metric || {};
       const entry = cache[t] || {};
       const prev = JSON.stringify(entry);
 
       // Co Finnhub free poskytuje
-      if(m.debtToEquityAnnual)    entry.de      = parseFloat(m.debtToEquityAnnual.toFixed(2));
+      const deRaw = m.debtToEquityAnnual ?? m['totalDebt/totalEquityAnnual'];
+      if(deRaw)                   entry.de      = parseFloat((+deRaw).toFixed(2));
       if(m.pbAnnual)              entry.pb       = parseFloat(m.pbAnnual.toFixed(2));
       if(m.payoutRatioAnnual)     entry.payout   = parseFloat((m.payoutRatioAnnual/100).toFixed(3));
       if(m.peNormalizedAnnual)    entry.pe       = parseFloat(m.peNormalizedAnnual.toFixed(1));
@@ -3175,6 +3885,7 @@ function ghApply(data){
     qty: portfolio.qty, tickers: portfolio.tickers, sectors: portfolio.sectors,
     fallback: portfolio.fallback, dividendData, dividendGrowth, fundamentals, rfOverride
   })); }catch(e){}
+  saveLocalState(false, data._savedAt);
   return true;
 }
 
@@ -3227,6 +3938,7 @@ async function ghPush(manual=false){
     const result = await resp.json();
     const newSha = result.content?.sha || '';
     localStorage.setItem(GH_SHA_KEY, newSha);
+    saveLocalState(false);
     localStorage.setItem(GH_TS_KEY, Date.now().toString());
 
     ghSetStatus('✅ Uloženo', 'var(--green)');
@@ -3286,7 +3998,8 @@ async function ghPull(manual=false){
 
 // ── Auto-save s debounce (2s po poslední změně) ───────────────
 function ghScheduleSave(){
-  if(!ghConfigured()) return;
+  saveLocalState(true);
+  if(!ghConfigured()){ updateGhBtn('☁️ neuloženo'); return; }
   clearTimeout(ghSaveTimer);
   ghSaveTimer = setTimeout(()=>ghPush(false), 2000);
   updateGhBtn('☁️ …');
@@ -3308,8 +4021,9 @@ function updateGhLastSync(){
 }
 function openGhModal(){
   const c = ghConfig();
-  document.getElementById('ghUser').value  = c.user;
-  document.getElementById('ghRepo').value  = c.repo;
+  const g = ghGuess();
+  document.getElementById('ghUser').value  = c.user || g.user;
+  document.getElementById('ghRepo').value  = c.repo || g.repo;
   document.getElementById('ghToken').value = c.token;
   document.getElementById('ghStatus').textContent = '';
   updateGhLastSync();
@@ -3329,7 +4043,9 @@ function saveGhConfig(){
   localStorage.removeItem(GH_SHA_KEY); // reset SHA při změně repozitáře
   ghSetStatus('✅ Konfigurace uložena', 'var(--green)');
   startGhPolling();
-  toast('☁️ GitHub nakonfigurován — zkus stáhnout nebo nahrát data');
+  localStorage.setItem('syncWizardDone','1');
+  toast('☁️ GitHub nakonfigurován — stahuji data');
+  ghPull(true);
 }
 function clearGhConfig(){
   [GH_USER_KEY,GH_REPO_KEY,GH_TOKEN_KEY,GH_SHA_KEY,GH_TS_KEY].forEach(k=>localStorage.removeItem(k));
@@ -3402,7 +4118,7 @@ function toggleDark(){
 (function initDark(){
   const saved=localStorage.getItem('darkMode');
   const prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
-  if(saved==='1'||(saved===null&&prefersDark)){
+  if(saved!=='0'){
     document.documentElement.classList.add('dark');
     document.getElementById('darkBtn').textContent='☀️';
   }
@@ -3432,24 +4148,13 @@ function loadDpsCache(){
 }
 
 async function fetchOneDps(t, token){
-  // Stáhne výplaty za posledních 13 měsíců a sečte → roční DPS
+  // Roční dividenda z Finnhub /stock/metric (zdarma). Endpoint /stock/dividend
+  // je v bezplatném tarifu zakázaný (403), proto se dřív DPS nikdy neaktualizovalo.
   try{
-    const from = new Date();
-    from.setMonth(from.getMonth() - 13);
-    const fromStr = from.toISOString().split('T')[0];
-    const toStr   = new Date().toISOString().split('T')[0];
-    const r = await fetch(
-      `https://finnhub.io/api/v1/stock/dividend?symbol=${t}&from=${fromStr}&to=${toStr}&token=${token}`
-    );
-    if(!r.ok) return null;
-    const data = await r.json();
-    if(!Array.isArray(data) || data.length === 0) return null;
-    // Součet posledních 12 měsíců výplat
-    const cutoff = new Date(); cutoff.setFullYear(cutoff.getFullYear()-1);
-    const annual = data
-      .filter(d => new Date(d.payDate || d.exDate || '') >= cutoff)
-      .reduce((s, d) => s + (parseFloat(d.amount)||0), 0);
-    return annual > 0 ? parseFloat(annual.toFixed(4)) : null;
+    const data = await fhGet('stock/metric', {symbol:t, metric:'all'}, DAY_MS);
+    const m = (data && data.metric) || {};
+    const annual = m.dividendIndicatedAnnual || m.dividendPerShareTTM || m.dividendPerShareAnnual;
+    return annual > 0 ? parseFloat((+annual).toFixed(4)) : null;
   }catch(e){ return null; }
 }
 
@@ -3492,8 +4197,12 @@ async function refreshDpsAll(force=false){
 }
 
 // Načti cache okamžitě při startu (zobrazí poslední uložená data)
+loadLocalState();
 loadDpsCache();
 loadFundCache();
+loadQuoteCache();
+document.getElementById('verLabel').textContent = 'Verze ' + APP_VERSION;
+setTab(localStorage.getItem('activeTab') || 'prehled');
 
 render();
 saveSnaps();
@@ -3510,18 +4219,12 @@ if(!localStorage.getItem('reset_v02_05_21')){
 }
 
 // GitHub pull při startu — stáhne aktuální data ze všech zařízení
-setTimeout(()=>ghPull(false), 800);
+setTimeout(()=>{ if(ghConfigured()) ghPull(false); else loadPublicData(); }, 800);
+setTimeout(handleImportHash, 300);
 // Spusť auto-polling (každých 60 s kontroluj změny)
 setTimeout(()=>startGhPolling(), 3000);
-// Zobraz banner při prvním spuštění bez konfigurace
-setTimeout(()=>{
-  const banner = document.getElementById('syncBanner');
-  if(banner && !ghConfigured() && !localStorage.getItem('syncBannerDismissed')){
-    banner.style.display = 'flex';
-  } else if(banner){
-    banner.style.display = 'none';
-  }
-}, 1000);
+// Průvodce synchronizací při prvním spuštění
+setTimeout(maybeShowSyncWizard, 2500);
 // DPS refresh: 24h
 setTimeout(()=>refreshDpsAll(), 2000);
 setInterval(()=>refreshDpsAll(), DPS_TTL_MS);
@@ -3533,6 +4236,8 @@ setTimeout(()=>refreshFundamentalsFromFinnhub(), 3500);
 setInterval(()=>refreshFundamentalsFromFinnhub(), 24*60*60*1000);
 checkFirstDay();
 setInterval(checkFirstDay, 60*60*1000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ updateStatusBadge(); fetchAll(); } });
+setInterval(updateStatusBadge, 60000);
 setInterval(()=>{ checkAndSaveMonthlyDividend(); updateDividendDisplay(); }, 24*60*60*1000);
 
 // ═══════════════════════════════════════════════════════════════
@@ -3587,7 +4292,8 @@ window.addEventListener('beforeinstallprompt',e=>{
       deferredPrompt=null;
     });
   };
-  document.querySelector('.header-actions').prepend(btn);
+  btn.className='chip chip-add';
+  document.querySelector('.tb-right').prepend(btn);
 });
 
 </script>
