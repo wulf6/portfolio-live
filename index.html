@@ -664,6 +664,7 @@ html:not(.dark) .btn2.pri{color:#fff}
 .warn-s{color:var(--yellow);font-size:.64rem;margin-top:12px}
 .lab-s{display:block;font-size:.64rem;color:var(--muted);margin-top:12px}
 .neg{color:var(--red)}
+.pos{color:var(--green)}
 .ver{color:var(--muted);font-size:.6rem;margin-top:18px;text-align:center}
 .wiz-opt{display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:8px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);cursor:pointer}
 .wiz-opt b{display:block;font-size:.78rem}
@@ -797,8 +798,21 @@ html:not(.dark) .btn2.pri{color:#fff}
 
     <div class="set-sec">Synchronizace</div>
     <div class="set-row"><span>GitHub<small id="setSyncState">—</small></span><button class="btn2" onclick="closeSettings();openGhModal()">Nastavit</button></div>
-    <div class="set-row"><span>Přenést na jiné zařízení<small>QR kód s přístupem ke GitHubu a Gemini</small></span><button class="btn2" onclick="closeSettings();openTransfer()">Zobrazit QR</button></div>
+    <div class="set-row"><span>Přenést na jiné zařízení<small>QR kód s tokenem, klíči a heslem k datům</small></span><button class="btn2" onclick="closeSettings();openTransfer()">Zobrazit QR</button></div>
     <div class="set-row"><span>Načíst z jiného zařízení<small>naskenovat QR nebo vložit kód</small></span><button class="btn2" onclick="closeSettings();openImport()">Načíst</button></div>
+
+    <div class="set-sec" id="setKeys">Klíče a šifrování</div>
+    <div class="set-col">
+      <label for="finnhubKeyInput">Finnhub API klíč</label>
+      <input id="finnhubKeyInput" type="password" autocomplete="off" placeholder="zdarma na finnhub.io/dashboard">
+      <label for="fmpKeyInput">FMP API klíč <span class="muted-s">(nepovinný – cílové ceny analytiků)</span></label>
+      <input id="fmpKeyInput" type="password" autocomplete="off" placeholder="financialmodelingprep.com">
+      <label for="dataPassInput">Heslo k datům</label>
+      <input id="dataPassInput" type="password" autocomplete="new-password" placeholder="min. 10 znaků">
+      <small>Soubor data.json se na GitHubu ukládá zašifrovaný (AES-256). Bez hesla ho nikdo nepřečte – ani ty. Heslo si poznamenej, obnovit nejde. <span id="encState"></span></small>
+      <div class="row-btns"><button class="btn2 pri" onclick="saveKeys()">Uložit</button></div>
+      <div id="keysStatus" class="muted-s"></div>
+    </div>
 
     <div class="set-sec">AI shrnutí (Google Gemini)</div>
     <div class="set-col">
@@ -834,7 +848,7 @@ html:not(.dark) .btn2.pri{color:#fff}
     <div id="trQr" class="qr-box"></div>
     <textarea id="trCode" readonly rows="3"></textarea>
     <div class="row-btns"><button class="btn2 pri" onclick="copyTransfer()">Kopírovat kód</button><button class="btn2" onclick="closeTransfer()">Hotovo</button></div>
-    <p class="warn-s">Kód obsahuje přístup k vašemu GitHubu a Gemini. Neposílejte ho nikomu dalšímu.</p>
+    <p class="warn-s">Kód obsahuje přístup k GitHubu, API klíče a heslo k datům. Neposílejte ho nikomu a nenechávejte QR na obrazovce, když se někdo dívá.</p>
   </div>
 </div>
 
@@ -869,7 +883,8 @@ html:not(.dark) .btn2.pri{color:#fff}
         <b style="color:var(--text)">5.</b> Vytvoř <b>Personal Access Token</b>:<br>
         &nbsp;&nbsp;&nbsp;Settings → Developer settings → Personal access tokens → Fine-grained<br>
         &nbsp;&nbsp;&nbsp;→ Repository access: vyber svůj repozitář<br>
-        &nbsp;&nbsp;&nbsp;→ Permissions: Contents: <b>Read &amp; Write</b><br>
+        &nbsp;&nbsp;&nbsp;→ Permissions: Contents: <b>Read &amp; Write</b> (nic dalšího)<br>
+        &nbsp;&nbsp;&nbsp;→ Expiration: nastav datum (např. 1 rok), ne „No expiration“<br>
         <b style="color:var(--text)">6.</b> Vyplň formulář níže a klikni <b>Uložit konfiguraci</b><br>
         <b style="color:var(--text)">7.</b> Klikni <b>📤 Nahrát</b> — data se uloží do GitHubu<br>
         <b style="color:var(--text)">8.</b> Na dalším zařízení otevři <code style="color:var(--green)">https://UŽIVATEL.github.io/REPO/</code>, vyplň token → hotovo ✅<br>
@@ -1103,7 +1118,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v14.0';
+const APP_VERSION = 'v14.1';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1426,6 +1441,59 @@ async function testGemini(){
   }catch(e){ st.textContent = 'Chyba: ' + e.message; }
 }
 
+// ── Šifrování data.json (AES-256-GCM, klíč z hesla přes PBKDF2) ──
+const DATA_PASS_LS = 'dataPass', REMOTE_ENC_LS = 'remoteEnc';
+const ENC_ITER = 310000;
+function dataPass(){ return localStorage.getItem(DATA_PASS_LS) || ''; }
+function b64e(buf){ const b = new Uint8Array(buf); let s = ''; for(let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function b64d(s){ const bin = atob(s); const b = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; }
+let _encKeyCache = null;   // {pass, salt, iter, key} – PBKDF2 je pomalé, nepočítej ho při každém syncu
+async function deriveDataKey(pass, saltB64, iter){
+  const c = _encKeyCache;
+  if(c && c.pass === pass && c.salt === saltB64 && c.iter === iter) return c.key;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt:b64d(saltB64), iterations:iter}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  _encKeyCache = {pass, salt:saltB64, iter, key};
+  return key;
+}
+async function encryptData(obj, pass){
+  let salt = _encKeyCache && _encKeyCache.pass === pass && _encKeyCache.iter === ENC_ITER ? _encKeyCache.salt : b64e(crypto.getRandomValues(new Uint8Array(16)));
+  const key = await deriveDataKey(pass, salt, ENC_ITER);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return {_enc:'AES-256-GCM', _kdf:'PBKDF2-SHA256', _iter:ENC_ITER, _savedAt:obj._savedAt, salt, iv:b64e(iv), ct:b64e(ct)};
+}
+function lockedErr(kind){ const e = new Error(kind === 'need' ? 'Data jsou zašifrovaná – zadej heslo k datům v Nastavení' : 'Špatné heslo k datům'); e.locked = kind; return e; }
+// Vrátí čitelná data; zašifrovaná rozšifruje heslem z tohoto zařízení
+async function decodeRemote(data){
+  if(!data || !data._enc){ localStorage.setItem(REMOTE_ENC_LS, '0'); return data; }
+  localStorage.setItem(REMOTE_ENC_LS, '1');
+  const pass = dataPass();
+  if(!pass) throw lockedErr('need');
+  try{
+    const key = await deriveDataKey(pass, data.salt, data._iter || ENC_ITER);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64d(data.iv)}, key, b64d(data.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }catch(e){ throw lockedErr('bad'); }
+}
+let _lockedToastShown = false;
+function onDataLocked(e){
+  updateGhBtn('🔒 heslo');
+  ghSetStatus('🔒 ' + e.message, 'var(--yellow)');
+  if(!_lockedToastShown){ _lockedToastShown = true; toast('🔒 ' + e.message); }
+}
+// Po zadání hesla: zašifrovaná data ověř stažením, nešifrovaná hned zašifruj nahráním
+async function applyDataPass(){
+  _lockedToastShown = false;
+  if(!ghConfigured()){ await loadPublicData(true); return; }
+  try{
+    const c = ghConfig();
+    const r = await fetch(ghApiUrl(c) + '?t=' + Date.now(), {headers: ghHeaders(c)});
+    const raw = r.ok ? JSON.parse(decodeURIComponent(escape(atob((await r.json()).content.replace(/\n/g,''))))) : null;
+    if(raw && raw._enc) await ghPull(true); else await ghPush(true);
+  }catch(e){ toast('❌ ' + e.message); }
+}
+
 // ── Místní uložení portfolia (dřív se data po restartu ztrácela) ──
 const LOCAL_KEY = 'portfolio_local_v1', LOCAL_META = 'portfolio_local_meta';
 let _applyingLocal = false;
@@ -1453,15 +1521,17 @@ function loadLocalState(){
   }catch(e){ _applyingLocal = false; return false; }
 }
 // Bez tokenu: načti veřejný data.json ze stejného webu (jen čtení)
-async function loadPublicData(){
+async function loadPublicData(force){
   if(ghConfigured()) return;
   try{
     const r = await fetch('./data.json?t=' + Date.now(), {cache:'no-store'});
     if(!r.ok) return;
-    const data = await r.json();
+    const raw = await r.json();
     const m = localMeta();
     const hasLocal = !!localStorage.getItem(LOCAL_KEY);
-    if(hasLocal && (m.dirty || m.src === data._savedAt)) { updateGhBtn(m.dirty ? '☁️ neuloženo' : '☁️ jen čtení'); return; }
+    if(!force && hasLocal && (m.dirty || m.src === raw._savedAt)) { updateGhBtn(m.dirty ? '☁️ neuloženo' : '☁️ jen čtení'); return; }
+    let data;
+    try{ data = await decodeRemote(raw); }catch(e){ if(e.locked){ onDataLocked(e); return; } throw e; }
     if(ghApply(data)){
       saveLocalState(false, data._savedAt);
       loadDpsCache();
@@ -1504,6 +1574,9 @@ function transferCode(){
   const o = {v:1};
   if(ghConfigured()) o.gh = {user:c.user, repo:c.repo, token:c.token};
   if(geminiKey()) o.gk = geminiKey();
+  if(getFinnhubKey()) o.fk = getFinnhubKey();
+  if(getFmpKey()) o.mk = getFmpKey();
+  if(dataPass()) o.dp = dataPass();
   return 'PF1.' + b64uEnc(JSON.stringify(o));
 }
 function loadScript(src){
@@ -1516,8 +1589,8 @@ function loadScript(src){
 async function openTransfer(){
   const box = document.getElementById('trQr'), txt = document.getElementById('trCode');
   document.getElementById('trOverlay').classList.add('open');
-  if(!ghConfigured() && !geminiKey()){
-    box.innerHTML = '<p class="muted-s">Na tomto zařízení zatím není co přenést – nejdřív nastav GitHub token nebo Gemini klíč.</p>';
+  if(!ghConfigured() && !geminiKey() && !getFinnhubKey() && !dataPass()){
+    box.innerHTML = '<p class="muted-s">Na tomto zařízení zatím není co přenést – nejdřív nastav GitHub token, klíče nebo heslo k datům.</p>';
     txt.value = ''; return;
   }
   const code = transferCode();
@@ -1560,9 +1633,12 @@ function parseImport(){
     const rows = [];
     if(o.gh) rows.push('GitHub: <b>' + escHtml(o.gh.user) + '/' + escHtml(o.gh.repo) + '</b> s tokenem ••••' + escHtml(String(o.gh.token).slice(-4)));
     if(o.gk) rows.push('Gemini API klíč: <b>ano</b>');
+    if(o.fk) rows.push('Finnhub klíč: <b>ano</b>');
+    if(o.mk) rows.push('FMP klíč: <b>ano</b>');
+    if(o.dp) rows.push('Heslo k datům: <b>ano</b>');
     if(!rows.length) rows.push('Kód neobsahuje žádné nastavení.');
     prev.innerHTML = rows.join('<br>');
-    if(o.gh || o.gk) document.getElementById('imApply').style.display = '';
+    if(o.gh || o.gk || o.fk || o.mk || o.dp) document.getElementById('imApply').style.display = '';
   }catch(e){ prev.innerHTML = '<span class="neg">Kód je poškozený.</span>'; }
 }
 function applyImport(){
@@ -1575,10 +1651,16 @@ function applyImport(){
     localStorage.removeItem(GH_SHA_KEY);
   }
   if(o.gk){ localStorage.setItem(GEMINI_KEY_LS, o.gk); localStorage.removeItem(GEMINI_MODEL_LS); }
+  if(o.fk){ localStorage.setItem(FINNHUB_KEY_LS, o.fk); localStorage.removeItem('fhForbidden'); }
+  if(o.mk) localStorage.setItem(FMP_KEY_LS, o.mk);
+  if(o.dp) localStorage.setItem(DATA_PASS_LS, o.dp);
+  _lockedToastShown = false;
   localStorage.setItem('syncWizardDone', '1');
   closeImport();
   toast('Nastavení načteno');
-  if(ghConfigured()){ ghPull(true); startGhPolling(); }
+  updateApiKeyPill();
+  if(ghConfigured()){ ghPull(true); startGhPolling(); } else loadPublicData(true);
+  if(o.fk) fetchAll(true);
 }
 async function startScan(){
   const v = document.getElementById('imVideo');
@@ -1619,8 +1701,42 @@ function openSettings(section){
   document.getElementById('setSyncState').textContent = ghConfigured() ? c.user + '/' + c.repo + ' · ukládá se' : 'jen čtení z GitHubu';
   const u = fhUsage();
   document.getElementById('apiQuota').textContent = (u.paused ? 'pauza po překročení limitu · ' : '') + u.used + ' / ' + FH_LIMIT + ' požadavků za minutu';
+  document.getElementById('finnhubKeyInput').value = getFinnhubKey();
+  document.getElementById('fmpKeyInput').value = getFmpKey();
+  document.getElementById('dataPassInput').value = dataPass();
+  document.getElementById('keysStatus').textContent = '';
+  updateEncState();
+  updateApiKeyPill();
   document.getElementById('setOverlay').classList.add('open');
   if(section === 'gemini') setTimeout(() => document.getElementById('geminiKeyInput').focus(), 50);
+  if(section === 'keys') setTimeout(() => { document.getElementById('setKeys').scrollIntoView({block:'start'}); document.getElementById(getFinnhubKey() ? 'dataPassInput' : 'finnhubKeyInput').focus(); }, 50);
+}
+function updateEncState(){
+  const el = document.getElementById('encState'); if(!el) return;
+  const r = localStorage.getItem(REMOTE_ENC_LS);
+  el.innerHTML = r === '1' ? '<b class="pos">Data na GitHubu jsou zašifrovaná.</b>' : r === '0' ? '<b class="neg">Data na GitHubu zatím šifrovaná nejsou.</b>' : '';
+}
+async function saveKeys(){
+  const st = document.getElementById('keysStatus');
+  const fk = document.getElementById('finnhubKeyInput').value.trim();
+  const mk = document.getElementById('fmpKeyInput').value.trim();
+  const dp = document.getElementById('dataPassInput').value;
+  if(dp && dp.length < 10){ st.textContent = 'Heslo k datům musí mít aspoň 10 znaků.'; return; }
+  const fkChanged = fk !== getFinnhubKey();
+  const dpChanged = dp !== dataPass();
+  fk ? localStorage.setItem(FINNHUB_KEY_LS, fk) : localStorage.removeItem(FINNHUB_KEY_LS);
+  mk ? localStorage.setItem(FMP_KEY_LS, mk) : localStorage.removeItem(FMP_KEY_LS);
+  dp ? localStorage.setItem(DATA_PASS_LS, dp) : localStorage.removeItem(DATA_PASS_LS);
+  if(fkChanged) localStorage.removeItem('fhForbidden');
+  updateApiKeyPill();
+  st.textContent = 'Uloženo v tomto zařízení.';
+  if(fkChanged && fk) fetchAll(true);
+  if(dpChanged && dp){
+    st.textContent = 'Uloženo, ověřuji heslo…';
+    await applyDataPass();
+    updateEncState();
+    st.textContent = localStorage.getItem(REMOTE_ENC_LS) === '1' ? 'Uloženo. Data na GitHubu jsou zašifrovaná.' : 'Uloženo v tomto zařízení.';
+  }
 }
 function closeSettings(){ document.getElementById('setOverlay').classList.remove('open'); }
 
@@ -3109,21 +3225,20 @@ function renderChart(){
 const timeout=(ms)=>new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms));
 
 // ── API klíče ─────────────────────────────────────────────────
-const FMP_KEY       = 'HCLdtiqzdr6XkZgzZXVGF9iwz1yMrFJS';
-const FINNHUB_KEY   = 'd7nhirhr01qppri4t8r0d7nhirhr01qppri4t8rg';
-
+// Klíče se zadávají v Nastavení a zůstávají jen v zařízení (localStorage) – v kódu na GitHubu nejsou.
+const FINNHUB_KEY_LS = 'finnhubKey', FMP_KEY_LS = 'fmpKey';
 function getApiKey(){ return ''; }
-function getFinnhubKey(){ return FINNHUB_KEY; }
-function getFmpKey(){ return FMP_KEY; }
-function openApiKeyModal(){}
-function closeApiKeyModal(){}
-function saveApiKey(){}
+function getFinnhubKey(){ return localStorage.getItem(FINNHUB_KEY_LS) || ''; }
+function getFmpKey(){ return localStorage.getItem(FMP_KEY_LS) || ''; }
+function openApiKeyModal(){ openSettings('keys'); }
+function closeApiKeyModal(){ closeSettings(); }
+function saveApiKey(){ saveKeys(); }
 function updateApiKeyPill(){
   const pill=document.getElementById('apiKeyPill');
   if(!pill) return;
-  pill.style.borderColor='var(--green)';
-  pill.style.color='var(--green)';
-  pill.title='Yahoo Finance ✅';
+  const ok = !!getFinnhubKey();
+  pill.textContent = ok ? 'Finnhub ✓' : 'chybí klíč';
+  pill.style.color = ok ? 'var(--green)' : 'var(--red)';
 }
 async function fetchPriceFromFinnhub(ticker){
   const d = await fhGet('quote', {symbol:ticker}, 0);
@@ -3912,14 +4027,24 @@ async function ghPush(manual=false){
 
   try{
     // Vždy načti aktuální SHA ze serveru aby nedošlo ke konfliktu
-    let sha = '';
+    let sha = '', remote = null;
     try{
       const check = await fetch(ghApiUrl(c)+'?t='+Date.now(), {headers: ghHeaders(c)});
-      if(check.ok){ const d = await check.json(); sha = d.sha || ''; }
+      if(check.ok){
+        const d = await check.json(); sha = d.sha || '';
+        try{ remote = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,''))))); }catch(e){}
+      }
       // 404 = soubor neexistuje = první nahrání, SHA není potřeba
     }catch(e){}
 
-    const payload = JSON.stringify(ghSerialize(), null, 2);
+    const pass = dataPass();
+    // Pojistka: zařízení bez hesla (nebo se špatným) nesmí přepsat zašifrovaná data nešifrovanými/cizím heslem
+    if(remote && remote._enc){
+      if(!pass) throw lockedErr('need');
+      await decodeRemote(remote);   // vyhodí 'bad', když heslo nesedí
+    }
+    const plain = ghSerialize();
+    const payload = pass ? JSON.stringify(await encryptData(plain, pass)) : JSON.stringify(plain, null, 2);
     const encoded = btoa(unescape(encodeURIComponent(payload)));
     const body = { message: `portfolio sync ${new Date().toISOString().slice(0,16)}`, content: encoded };
     if(sha) body.sha = sha;
@@ -3938,7 +4063,8 @@ async function ghPush(manual=false){
     const result = await resp.json();
     const newSha = result.content?.sha || '';
     localStorage.setItem(GH_SHA_KEY, newSha);
-    saveLocalState(false);
+    localStorage.setItem(REMOTE_ENC_LS, pass ? '1' : '0');
+    saveLocalState(false, plain._savedAt);
     localStorage.setItem(GH_TS_KEY, Date.now().toString());
 
     ghSetStatus('✅ Uloženo', 'var(--green)');
@@ -3946,6 +4072,7 @@ async function ghPush(manual=false){
     updateGhLastSync();
     if(manual) toast('📤 Portfolio nahráno do GitHubu');
   }catch(e){
+    if(e.locked){ onDataLocked(e); return; }
     ghSetStatus('❌ '+e.message, 'var(--red)');
     updateGhBtn('☁️ !');
     if(manual) toast('❌ GitHub sync selhal: '+e.message);
@@ -3975,10 +4102,10 @@ async function ghPull(manual=false){
     if(!resp.ok) throw new Error(resp.statusText);
 
     const result = await resp.json();
-    localStorage.setItem(GH_SHA_KEY, result.sha);
 
     const decoded = decodeURIComponent(escape(atob(result.content.replace(/\n/g,''))));
-    const data    = JSON.parse(decoded);
+    const data    = await decodeRemote(JSON.parse(decoded));
+    localStorage.setItem(GH_SHA_KEY, result.sha);
 
     if(ghApply(data)){
       localStorage.setItem(GH_TS_KEY, Date.now().toString());
@@ -3990,6 +4117,7 @@ async function ghPull(manual=false){
       if(manual) toast('📥 Portfolio staženo z GitHubu');
     }
   }catch(e){
+    if(e.locked){ onDataLocked(e); return; }
     ghSetStatus('❌ '+e.message, 'var(--red)');
     updateGhBtn('☁️ !');
     if(manual) toast('❌ Stažení selhalo: '+e.message);
@@ -4069,7 +4197,8 @@ async function ghPollForChanges(){
     if(remoteSha && remoteSha !== localSha){
       // Nová data z jiného zařízení!
       const decoded = decodeURIComponent(escape(atob(result.content.replace(/\n/g,''))));
-      const data = JSON.parse(decoded);
+      let data;
+      try{ data = await decodeRemote(JSON.parse(decoded)); }catch(e){ if(e.locked) onDataLocked(e); return; }
       if(ghApply(data)){
         localStorage.setItem(GH_SHA_KEY, remoteSha);
         localStorage.setItem(GH_TS_KEY, Date.now().toString());
@@ -4225,6 +4354,8 @@ setTimeout(handleImportHash, 300);
 setTimeout(()=>startGhPolling(), 3000);
 // Průvodce synchronizací při prvním spuštění
 setTimeout(maybeShowSyncWizard, 2500);
+// Bez Finnhub klíče se ceny nestahují – jednou upozorni
+setTimeout(()=>{ if(!getFinnhubKey()) toast('🔑 Zadej Finnhub klíč v Nastavení – bez něj se ceny nestahují'); }, 3500);
 // DPS refresh: 24h
 setTimeout(()=>refreshDpsAll(), 2000);
 setInterval(()=>refreshDpsAll(), DPS_TTL_MS);
