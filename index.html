@@ -136,20 +136,20 @@ tr.ticker-row:hover{background:rgba(var(--blue-rgb),.07)}
 .qty-btn{
   width:22px;height:22px;border-radius:6px;
   border:1px solid var(--border);background:var(--bg);
-  color:var(--green);font-size:14px;cursor:pointer;
+  color:var(--green);font-size:0.875rem;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
 }
 .qty-btn:hover{background:var(--border)}
 .qty-input{
   width:52px;background:var(--bg);border:1px solid var(--green);
   border-radius:6px;color:var(--text);font-family:var(--font-mono);
-  font-size:11px;text-align:center;padding:2px 4px;
+  font-size:0.6875rem;text-align:center;padding:2px 4px;
 }
 .btn-del{
   background:none;border:1px solid rgba(220,38,38,.25);color:var(--red);
   border-radius:6px;width:24px;height:24px;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
-  font-size:12px;
+  font-size:0.75rem;
 }
 .btn-del:hover{background:rgba(220,38,38,.1)}
 
@@ -228,13 +228,13 @@ canvas.small-chart{width:100%!important;height:100%!important}
   background:white;border:1px solid var(--border);
   border-radius:18px;padding:24px;width:360px;max-width:95vw;
 }
-.modal h3{font-family:var(--font-mono);font-size:13px;color:var(--green);margin-bottom:20px}
+.modal h3{font-family:var(--font-mono);font-size:0.8125rem;color:var(--green);margin-bottom:20px}
 .form-row{margin-bottom:12px}
-.form-row label{display:block;font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.form-row label{display:block;font-size:0.625rem;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
 .form-row input,.form-row select{
   width:100%;background:var(--bg);border:1px solid var(--border);
   border-radius:8px;color:var(--text);font-family:var(--font-mono);
-  font-size:12px;padding:8px 10px;
+  font-size:0.75rem;padding:8px 10px;
 }
 .form-row input:focus,.form-row select:focus{outline:none;border-color:var(--green)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -242,15 +242,15 @@ canvas.small-chart{width:100%!important;height:100%!important}
 .btn-confirm{
   flex:1;background:var(--green);
   border:none;padding:10px;border-radius:10px;
-  color:var(--on-green);font-family:var(--font-mono);font-size:11px;cursor:pointer;
+  color:var(--on-green);font-family:var(--font-mono);font-size:0.6875rem;cursor:pointer;
 }
 .btn-cancel{
   flex:1;background:transparent;border:1px solid var(--border);
   padding:10px;border-radius:10px;color:var(--muted);
-  font-family:var(--font-mono);font-size:11px;cursor:pointer;
+  font-family:var(--font-mono);font-size:0.6875rem;cursor:pointer;
 }
-.err-msg{font-size:10px;color:var(--red);margin-top:8px}
-.loading-price{font-size:10px;color:var(--blue);margin-top:4px}
+.err-msg{font-size:0.625rem;color:var(--red);margin-top:8px}
+.loading-price{font-size:0.625rem;color:var(--blue);margin-top:4px}
 
 /* ── Dividendový kalendář ── */
 .cal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -322,7 +322,7 @@ canvas.small-chart{width:100%!important;height:100%!important}
   .tbl td,.tbl th{padding:12px 15px}
   .card-title{font-size:.82rem}
   .sig{font-size:.72rem!important;padding:5px 12px!important}
-  .qty-btn{width:36px;height:36px;font-size:18px}
+  .qty-btn{width:36px;height:36px;font-size:1.125rem}
   .qty-input{width:54px;font-size:.88rem}
   .pill{font-size:.72rem;padding:6px 14px}
 }
@@ -395,7 +395,7 @@ canvas.small-chart{width:100%!important;height:100%!important}
   .tbl{font-size:.67rem}
   .tbl td,.tbl th{padding:6px 5px}
   /* Větší touch targety */
-  .qty-btn{width:30px;height:30px;font-size:15px}
+  .qty-btn{width:30px;height:30px;font-size:0.9375rem}
   .qty-input{width:46px}
   .btn-del{width:28px;height:28px}
   /* Detail panel */
@@ -480,9 +480,9 @@ canvas.small-chart{width:100%!important;height:100%!important}
 
   /* Qty ovládání */
   .qty-wrap{display:flex;align-items:center;gap:4px}
-  .qty-btn{width:30px;height:30px;font-size:16px;border-radius:8px;flex-shrink:0}
+  .qty-btn{width:30px;height:30px;font-size:1rem;border-radius:8px;flex-shrink:0}
   .qty-input{width:44px;font-size:.72rem;padding:4px 2px;text-align:center}
-  .btn-del{width:30px;height:30px;font-size:13px}
+  .btn-del{width:30px;height:30px;font-size:0.8125rem}
 
   /* Signal badge */
   .sig{font-size:.58rem!important;padding:3px 7px!important}
@@ -510,7 +510,7 @@ canvas.small-chart{width:100%!important;height:100%!important}
 
   /* Modaly */
   .modal{padding:18px 16px;border-radius:14px}
-  .modal h3{font-size:12px}
+  .modal h3{font-size:0.75rem}
   #autoBuyList{max-height:220px}
 
   /* Karta */
@@ -562,7 +562,7 @@ a{color:var(--blue)}
 .bnav button{background:none;border:0;color:var(--muted);font:600 .56rem var(--font-ui);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;cursor:pointer}
 .bnav button.on{color:var(--text)}
 .bnav button.on svg{color:var(--green)}
-.bnav .fab{width:50px;height:50px;min-height:0;margin:0 auto;border-radius:16px;background:var(--green);color:var(--on-green);font-size:30px;font-weight:300;line-height:1}
+.bnav .fab{width:50px;height:50px;min-height:0;margin:0 auto;border-radius:16px;background:var(--green);color:var(--on-green);font-size:1.875rem;font-weight:300;line-height:1}
 body{padding-bottom:88px}
 @media(min-width:1024px){.bnav{display:none}body{padding-bottom:24px}}
 @media(max-width:1023px){.tab-hidden{display:none!important}}
@@ -573,7 +573,7 @@ body{padding-bottom:88px}
 .kpi:first-child{grid-column:1/-1;padding:16px 18px;background:var(--card);border-color:var(--border)}
 html.dark .kpi:first-child{background:linear-gradient(160deg,#1b2740,#141e31);border-color:var(--border)}
 .kpi-label{font-family:var(--font-ui);text-transform:none;letter-spacing:0;font-size:.62rem;font-weight:600}
-.kpi-val{font-family:var(--font-ui);font-weight:700;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-val{font-family:var(--font-ui);font-weight:700;font-size:min(1.1rem,4.7vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi:first-child .kpi-val{font-size:2rem}
 .kpi-sub{font-family:var(--font-ui);font-size:.6rem}
 @media(min-width:600px){.kpi-row{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi:first-child{grid-column:auto;padding:14px 16px}.kpi:first-child .kpi-val,.kpi-val{font-size:1.5rem}}
@@ -641,20 +641,21 @@ td.stale small{display:block;font-size:.52rem;opacity:.85}
 
 /* Modaly a nastavení */
 .modal{background:var(--card);color:var(--text);max-height:92vh;overflow-y:auto}
-.modal h3{font-family:var(--font-ui);color:var(--text);font-size:15px;letter-spacing:0}
-.form-row input,.form-row select{font-family:var(--font-ui);font-size:16px}
+.modal h3{font-family:var(--font-ui);color:var(--text);font-size:0.9375rem;letter-spacing:0}
+.form-row input,.form-row select{font-family:var(--font-ui);font-size:1rem}
 .btn-confirm{background:var(--green);color:var(--on-green);font:700 13px var(--font-ui);min-height:44px}
 .btn-cancel{font:600 13px var(--font-ui);min-height:44px;color:var(--text)}
 .sheet{width:460px;max-width:96vw;padding:20px 20px 22px}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .sheet-head h3{margin:0}
-.x{background:none;border:0;color:var(--muted);font-size:18px;width:40px;height:40px;cursor:pointer}
+.x{background:none;border:0;color:var(--muted);font-size:1.125rem;width:40px;height:40px;cursor:pointer}
 .set-sec{font-size:.62rem;font-weight:700;color:var(--muted);margin:18px 0 2px}
 .set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);font-size:.74rem}
 .set-row small,.set-col small{display:block;color:var(--muted);font-size:.6rem;margin-top:2px;line-height:1.45}
+.fs-btns{display:flex;gap:6px}.fs-btns .btn2{min-width:38px;padding-left:8px;padding-right:8px}
 .set-col{display:flex;flex-direction:column;gap:6px;padding:10px 0;font-size:.74rem}
-.set-col input,.sheet textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px}
-.sheet textarea{font-family:ui-monospace,monospace;font-size:13px;resize:vertical;margin-top:6px}
+.set-col input,.sheet textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
+.sheet textarea{font-family:ui-monospace,monospace;font-size:0.8125rem;resize:vertical;margin-top:6px}
 .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .btn2{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);font:600 .68rem var(--font-ui);cursor:pointer;white-space:nowrap}
 .btn2.pri{background:var(--green);border-color:var(--green);color:var(--on-green)}
@@ -681,6 +682,7 @@ td.stale small{display:block;font-size:.52rem;opacity:.85}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>try{var fs=parseFloat(localStorage.getItem('fontScale')||'1');if(fs&&fs!==1)document.documentElement.style.fontSize=(fs*100)+'%';}catch(e){}</script>
 </head>
 <body>
 
@@ -825,6 +827,7 @@ td.stale small{display:block;font-size:.52rem;opacity:.85}
     </div>
 
     <div class="set-sec">Vzhled</div>
+    <div class="set-row"><span>Velikost písma</span><span class="fs-btns" id="fsBtns"><button class="btn2" data-fs="0.9" onclick="setFontScale(0.9)" style="font-size:.7rem">A</button><button class="btn2" data-fs="1" onclick="setFontScale(1)" style="font-size:.85rem">A</button><button class="btn2" data-fs="1.15" onclick="setFontScale(1.15)" style="font-size:1rem">A</button><button class="btn2" data-fs="1.3" onclick="setFontScale(1.3)" style="font-size:1.15rem">A</button></span></div>
     <div class="set-row"><span>Tmavý / světlý režim</span><button class="btn2" id="darkBtn" onclick="toggleDark()">🌙</button></div>
     <div class="ver" id="verLabel"></div>
   </div>
@@ -1119,7 +1122,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v14.2';
+const APP_VERSION = 'v14.3';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1708,6 +1711,7 @@ function openSettings(section){
   document.getElementById('keysStatus').textContent = '';
   updateEncState();
   updateApiKeyPill();
+  markFontScale();
   document.getElementById('setOverlay').classList.add('open');
   if(section === 'gemini') setTimeout(() => document.getElementById('geminiKeyInput').focus(), 50);
   if(section === 'keys') setTimeout(() => { document.getElementById('setKeys').scrollIntoView({block:'start'}); document.getElementById(getFinnhubKey() ? 'dataPassInput' : 'finnhubKeyInput').focus(); }, 50);
@@ -4259,6 +4263,16 @@ function updateGhPollStatus(){
 
 // ── Zapojení do mutací portfolia ─────────────────────────────
 // Obalíme changeQty, setQty, removeTicker tak aby spustily sync
+function setFontScale(v){
+  try{ localStorage.setItem('fontScale', String(v)); }catch(e){}
+  document.documentElement.style.fontSize = v === 1 ? '' : (v*100) + '%';
+  markFontScale();
+  setTimeout(() => window.dispatchEvent(new Event('resize')), 50);   // překresli grafy
+}
+function markFontScale(){
+  const cur = parseFloat(localStorage.getItem('fontScale') || '1');
+  document.querySelectorAll('#fsBtns [data-fs]').forEach(b => b.classList.toggle('on', parseFloat(b.dataset.fs) === cur));
+}
 function toggleDark(){
   const dark=document.documentElement.classList.toggle('dark');
   document.getElementById('darkBtn').textContent=dark?'☀️':'🌙';
