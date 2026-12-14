@@ -24,10 +24,13 @@ html { font-size: 110% }
   --border:#d9e0ea;
   --text:#0f172a;
   --muted:#5b6b82;
-  --green:#0f9f6e;
+  --green:#1e293b;
+  --green-rgb:30,41,59;
+  --on-green:#ffffff;
   --red:#d64545;
   --yellow:#b7791f;
-  --blue:#0369a1;
+  --blue:#475569;
+  --blue-rgb:71,85,105;
   --font-mono:'Hanken Grotesk',system-ui,sans-serif;
   --font-ui:'Hanken Grotesk',system-ui,sans-serif;
 }
@@ -38,10 +41,13 @@ html.dark{
   --border:#24324d;
   --text:#e8eef8;
   --muted:#8a9bb5;
-  --green:#3ddc97;
+  --green:#f1f5f9;
+  --green-rgb:241,245,249;
+  --on-green:#0b1220;
   --red:#ff6b6b;
   --yellow:#ffc56b;
-  --blue:#8fd3ff;
+  --blue:#9fb0c8;
+  --blue-rgb:159,176,200;
 }
 body{background:var(--bg);color:var(--text);font-family:var(--font-ui);min-height:100vh;transition:background .25s,color .25s}
 .card,.modal,.detail-panel{transition:background .25s,border-color .25s}
@@ -60,14 +66,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-ui);min-heigh
   border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;
   transition:all .2s;
 }
-.pill:hover,.pill.on{border-color:var(--green);color:var(--green);background:rgba(22,163,74,.08)}
+.pill:hover,.pill.on{border-color:var(--green);color:var(--green);background:rgba(var(--green-rgb),.08)}
 .pill-add{
-  background:linear-gradient(135deg, var(--green), #0d6e2e);
-  border:none;color:white;font-weight:700;
+  background:var(--green);
+  border:none;color:var(--on-green);font-weight:700;
 }
-.pill-add:hover{background:linear-gradient(135deg, #0d6e2e, #0a5a25);color:white;border-color:transparent}
+.pill-add:hover{background:var(--green);color:var(--on-green);opacity:.85;border-color:transparent}
 #statusBadge{font-size:.65rem;font-family:var(--font-mono);color:var(--muted)}
-#nextUpdateBadge{font-size:.6rem;font-family:var(--font-mono);color:var(--blue);background:rgba(2,132,199,.1);padding:2px 8px;border-radius:12px}
+#nextUpdateBadge{font-size:.6rem;font-family:var(--font-mono);color:var(--blue);background:rgba(var(--blue-rgb),.1);padding:2px 8px;border-radius:12px}
 
 .kpi-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 12px 0}
 @media(min-width:600px){.kpi-row{grid-template-columns:repeat(4,1fr)}}
@@ -104,14 +110,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-ui);min-heigh
 }
 
 .sig{display:inline-block;font-size:.62rem;padding:2px 7px;border-radius:10px;font-weight:600;letter-spacing:.05em}
-.sig-buy{background:rgba(22,163,74,.12);color:var(--green);border:1px solid rgba(22,163,74,.3)}
-.sig-strong{background:rgba(22,163,74,.2);color:#0d6e2e;border:1px solid rgba(22,163,74,.4)}
+.sig-buy{background:rgba(var(--green-rgb),.12);color:var(--green);border:1px solid rgba(var(--green-rgb),.3)}
+.sig-strong{background:var(--green);color:var(--on-green);border:1px solid rgba(var(--green-rgb),.4)}
 .sig-hold{background:rgba(217,119,6,.1);color:var(--yellow);border:1px solid rgba(217,119,6,.3)}
 .sig-risk{background:rgba(220,38,38,.1);color:var(--red);border:1px solid rgba(220,38,38,.3)}
 tr.ticker-row{cursor:pointer;transition:background .15s;transform:translateZ(0);backface-visibility:hidden}
-tr.ticker-row:hover{background:rgba(2,132,199,.05)}
+tr.ticker-row:hover{background:rgba(var(--blue-rgb),.05)}
 tr.detail-row td{padding:0!important;border-bottom:1px solid var(--border)}
-.detail-panel{display:none;padding:14px 16px;background:rgba(2,132,199,.04);border-top:1px solid var(--border)}
+.detail-panel{display:none;padding:14px 16px;background:rgba(var(--blue-rgb),.04);border-top:1px solid var(--border)}
 .detail-panel.open{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .d-item{display:flex;flex-direction:column;gap:2px}
 .d-label{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -124,7 +130,7 @@ tr.detail-row td{padding:0!important;border-bottom:1px solid var(--border)}
 .score-fill{height:100%;border-radius:2px;transition:width .4s;will-change:width}
 .tbl{border-collapse:collapse;width:100%}
 tr.ticker-row{cursor:pointer;transition:background .12s;backface-visibility:hidden}
-tr.ticker-row:hover{background:rgba(2,132,199,.07)}
+tr.ticker-row:hover{background:rgba(var(--blue-rgb),.07)}
 
 .qty-wrap{display:flex;align-items:center;gap:4px;justify-content:flex-end}
 .qty-btn{
@@ -204,10 +210,10 @@ canvas.small-chart{width:100%!important;height:100%!important}
   width:80px;text-align:center;
 }
 .buy-input:focus{outline:none;border-color:var(--green)}
-.btn-green{background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.35);color:var(--green);font-family:var(--font-mono);font-size:.68rem;padding:5px 10px;border-radius:6px;cursor:pointer;transition:all .15s}
-.btn-green:hover{background:rgba(22,163,74,.2)}
-.btn-auto{background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.3);color:var(--blue);font-family:var(--font-mono);font-size:.7rem;padding:6px 12px;border-radius:6px;cursor:pointer;transition:all .15s;width:100%;margin:0 14px 12px;box-sizing:border-box;width:calc(100% - 28px);display:block}
-.btn-auto:hover{background:rgba(2,132,199,.15)}
+.btn-green{background:rgba(var(--green-rgb),.1);border:1px solid rgba(var(--green-rgb),.35);color:var(--green);font-family:var(--font-mono);font-size:.68rem;padding:5px 10px;border-radius:6px;cursor:pointer;transition:all .15s}
+.btn-green:hover{background:rgba(var(--green-rgb),.2)}
+.btn-auto{background:rgba(var(--blue-rgb),.08);border:1px solid rgba(var(--blue-rgb),.3);color:var(--blue);font-family:var(--font-mono);font-size:.7rem;padding:6px 12px;border-radius:6px;cursor:pointer;transition:all .15s;width:100%;margin:0 14px 12px;box-sizing:border-box;width:calc(100% - 28px);display:block}
+.btn-auto:hover{background:rgba(var(--blue-rgb),.15)}
 
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e2a3a;border:1px solid var(--green);color:var(--green);font-family:var(--font-mono);font-size:.72rem;padding:8px 16px;border-radius:8px;opacity:0;transition:all .3s;pointer-events:none;z-index:99;white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -234,9 +240,9 @@ canvas.small-chart{width:100%!important;height:100%!important}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .modal-btns{display:flex;gap:8px;margin-top:20px}
 .btn-confirm{
-  flex:1;background:linear-gradient(135deg, var(--green), #0d6e2e);
+  flex:1;background:var(--green);
   border:none;padding:10px;border-radius:10px;
-  color:white;font-family:var(--font-mono);font-size:11px;cursor:pointer;
+  color:var(--on-green);font-family:var(--font-mono);font-size:11px;cursor:pointer;
 }
 .btn-cancel{
   flex:1;background:transparent;border:1px solid var(--border);
@@ -249,13 +255,13 @@ canvas.small-chart{width:100%!important;height:100%!important}
 /* ── Dividendový kalendář ── */
 .cal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .cal-month{border:1px solid var(--border);border-radius:8px;overflow:hidden;font-family:var(--font-mono)}
-.cal-month.current-month{border-color:var(--blue);box-shadow:0 0 0 1px rgba(2,132,199,.25)}
+.cal-month.current-month{border-color:var(--green);box-shadow:0 0 0 1px rgba(var(--green-rgb),.25)}
 .cal-month-header{
   font-size:.58rem;text-transform:uppercase;letter-spacing:.07em;
   padding:4px 6px;background:var(--bg);color:var(--muted);
   display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)
 }
-.cal-month.current-month .cal-month-header{background:rgba(2,132,199,.1);color:var(--blue)}
+.cal-month.current-month .cal-month-header{background:rgba(var(--green-rgb),.1);color:var(--green)}
 .cal-month-total{font-size:.72rem;font-weight:700;color:var(--green);padding:3px 6px 2px}
 .cal-tickers{padding:0 6px 5px;display:flex;flex-direction:column;gap:1px}
 .cal-ticker-row{display:flex;justify-content:space-between;font-size:.52rem;color:var(--muted);line-height:1.6}
@@ -267,14 +273,14 @@ canvas.small-chart{width:100%!important;height:100%!important}
   cursor:pointer;transition:all .15s;background:var(--bg);
   font-family:var(--font-mono);font-size:.7rem;
 }
-.ab-item:hover{border-color:var(--blue);background:rgba(2,132,199,.05)}
-.ab-item.selected{border-color:var(--green);background:rgba(22,163,74,.07)}
+.ab-item:hover{border-color:var(--blue);background:rgba(var(--blue-rgb),.05)}
+.ab-item.selected{border-color:var(--green);background:rgba(var(--green-rgb),.07)}
 .ab-ticker{font-weight:700;font-size:.8rem;min-width:44px}
 .ab-sector{font-size:.58rem;color:var(--muted);min-width:38px}
 .ab-price{color:var(--muted);min-width:52px;text-align:right}
 .ab-info{flex:1;display:flex;flex-direction:column;gap:1px}
 .ab-rebal{font-size:.58rem;padding:1px 5px;border-radius:8px;white-space:nowrap}
-.ab-rebal-under{background:rgba(22,163,74,.12);color:var(--green);border:1px solid rgba(22,163,74,.3)}
+.ab-rebal-under{background:rgba(var(--green-rgb),.12);color:var(--green);border:1px solid rgba(var(--green-rgb),.3)}
 .ab-rebal-over{background:rgba(220,38,38,.08);color:var(--red);border:1px solid rgba(220,38,38,.2)}
 .ab-rebal-ok{background:rgba(100,116,139,.1);color:var(--muted);border:1px solid var(--border)}
 
@@ -544,8 +550,7 @@ a{color:var(--blue)}
 .chip.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,var(--border))}
 .chip.ok::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green)}
 .chip.warn{color:var(--yellow)}
-.chip-add{background:var(--green);border-color:var(--green);color:#06281a}
-html:not(.dark) .chip-add{color:#fff}
+.chip-add{background:var(--green);border-color:var(--green);color:var(--on-green)}
 .icon-btn{width:38px;height:38px;flex:none;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer}
 .desk-only{display:none}
 @media(min-width:1024px){.desk-only{display:inline-flex}}
@@ -557,8 +562,7 @@ html:not(.dark) .chip-add{color:#fff}
 .bnav button{background:none;border:0;color:var(--muted);font:600 .56rem var(--font-ui);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;cursor:pointer}
 .bnav button.on{color:var(--text)}
 .bnav button.on svg{color:var(--green)}
-.bnav .fab{width:50px;height:50px;min-height:0;margin:0 auto;border-radius:16px;background:var(--green);color:#06281a;font-size:30px;font-weight:300;line-height:1}
-html:not(.dark) .bnav .fab{color:#fff}
+.bnav .fab{width:50px;height:50px;min-height:0;margin:0 auto;border-radius:16px;background:var(--green);color:var(--on-green);font-size:30px;font-weight:300;line-height:1}
 body{padding-bottom:88px}
 @media(min-width:1024px){.bnav{display:none}body{padding-bottom:24px}}
 @media(max-width:1023px){.tab-hidden{display:none!important}}
@@ -566,8 +570,8 @@ body{padding-bottom:88px}
 /* KPI */
 .kpi-row{gap:10px;padding:12px 12px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
 .kpi{border-radius:16px;padding:12px 14px;min-width:0}
-.kpi:first-child{grid-column:1/-1;padding:16px 18px;background:linear-gradient(160deg,#e6f0fb,#f7fafe);border-color:#cfe0f3}
-html.dark .kpi:first-child{background:linear-gradient(160deg,#16324f,#122039);border-color:#22406a}
+.kpi:first-child{grid-column:1/-1;padding:16px 18px;background:var(--card);border-color:var(--border)}
+html.dark .kpi:first-child{background:linear-gradient(160deg,#1b2740,#141e31);border-color:var(--border)}
 .kpi-label{font-family:var(--font-ui);text-transform:none;letter-spacing:0;font-size:.62rem;font-weight:600}
 .kpi-val{font-family:var(--font-ui);font-weight:700;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi:first-child .kpi-val{font-size:2rem}
@@ -599,8 +603,7 @@ html.dark .kpi:first-child{background:linear-gradient(160deg,#16324f,#122039);bo
 td.stale{color:var(--muted)!important}
 td.stale small{display:block;font-size:.52rem;opacity:.85}
 .sig{font-family:var(--font-ui);font-weight:700;letter-spacing:0;border-radius:999px;padding:3px 9px;white-space:nowrap}
-.sig-strong{background:var(--green);color:#06281a;border-color:var(--green)}
-html:not(.dark) .sig-strong{color:#fff}
+.sig-strong{background:var(--green);color:var(--on-green);border-color:var(--green)}
 .sig-wait{background:transparent;color:var(--muted);border:1px dashed var(--border)}
 .th-signal:hover::after{content:"Silný nákup = skóre ≥ 80 a pod férovou cenou · Koupit = skóre ≥ 65 · Držet = drahé nebo skóre 45–64 · Riziko = skóre < 45"}
 .detail-panel{background:var(--card2)}
@@ -640,8 +643,7 @@ html:not(.dark) .sig-strong{color:#fff}
 .modal{background:var(--card);color:var(--text);max-height:92vh;overflow-y:auto}
 .modal h3{font-family:var(--font-ui);color:var(--text);font-size:15px;letter-spacing:0}
 .form-row input,.form-row select{font-family:var(--font-ui);font-size:16px}
-.btn-confirm{background:var(--green);color:#06281a;font:700 13px var(--font-ui);min-height:44px}
-html:not(.dark) .btn-confirm{color:#fff}
+.btn-confirm{background:var(--green);color:var(--on-green);font:700 13px var(--font-ui);min-height:44px}
 .btn-cancel{font:600 13px var(--font-ui);min-height:44px;color:var(--text)}
 .sheet{width:460px;max-width:96vw;padding:20px 20px 22px}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -655,8 +657,7 @@ html:not(.dark) .btn-confirm{color:#fff}
 .sheet textarea{font-family:ui-monospace,monospace;font-size:13px;resize:vertical;margin-top:6px}
 .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .btn2{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);font:600 .68rem var(--font-ui);cursor:pointer;white-space:nowrap}
-.btn2.pri{background:var(--green);border-color:var(--green);color:#06281a}
-html:not(.dark) .btn2.pri{color:#fff}
+.btn2.pri{background:var(--green);border-color:var(--green);color:var(--on-green)}
 .btn2:disabled{opacity:.6}
 .btn2.on{border-color:var(--green);color:var(--green)}
 .muted-s{color:var(--muted);font-size:.64rem;line-height:1.5}
@@ -762,7 +763,7 @@ html:not(.dark) .btn2.pri{color:#fff}
       <div style="font-size:.75rem;font-family:var(--font-mono);color:var(--muted);margin-top:2px" id="purch-sector">—</div>
     </div>
     <div style="background:var(--bg);border-radius:10px;padding:12px 16px;font-family:var(--font-mono);font-size:.72rem;display:grid;grid-template-columns:1fr 1fr;gap:8px" id="purch-details"></div>
-    <div style="margin-top:14px;padding:10px 14px;background:rgba(22,163,74,.06);border:1px solid rgba(22,163,74,.2);border-radius:10px;font-family:var(--font-mono);font-size:.65rem">
+    <div style="margin-top:14px;padding:10px 14px;background:rgba(var(--green-rgb),.06);border:1px solid rgba(var(--green-rgb),.2);border-radius:10px;font-family:var(--font-mono);font-size:.65rem">
       <div style="color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em">TOP 3 po nákupu</div>
       <div id="purch-top3"></div>
     </div>
@@ -874,7 +875,7 @@ html:not(.dark) .btn2.pri{color:#fff}
     <!-- NÁVOD krok za krokem -->
     <div id="ghGuide" style="margin-bottom:14px">
       <div style="font-size:.6rem;font-weight:700;color:var(--blue);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">📋 Jak zprovoznit sync na všech zařízeních</div>
-      <div style="font-size:.6rem;color:var(--muted);line-height:1.9;background:rgba(2,132,199,.05);border:1px solid rgba(2,132,199,.15);border-radius:8px;padding:10px 12px">
+      <div style="font-size:.6rem;color:var(--muted);line-height:1.9;background:rgba(var(--blue-rgb),.05);border:1px solid rgba(var(--blue-rgb),.15);border-radius:8px;padding:10px 12px">
         <b style="color:var(--text)">1.</b> Přihlas se na <a href="https://github.com" target="_blank" style="color:var(--blue)">github.com</a> (nebo si vytvoř bezplatný účet)<br>
         <b style="color:var(--text)">2.</b> Vytvoř nový <b>veřejný</b> repozitář (např. <code>portfolio-live</code>)<br>
         <b style="color:var(--text)">3.</b> Do repozitáře nahraj tento <code>index.html</code> soubor<br>
@@ -927,7 +928,7 @@ html:not(.dark) .btn2.pri{color:#fff}
     <h3 style="font-size:.75rem;letter-spacing:.12em;margin-bottom:14px">📋 ČERSTVOST DAT &amp; RUČNÍ EDITACE</h3>
 
     <!-- Info -->
-    <div style="font-size:.63rem;color:var(--muted);margin-bottom:12px;line-height:1.6;background:rgba(2,132,199,.06);border:1px solid rgba(2,132,199,.15);border-radius:8px;padding:9px 12px">
+    <div style="font-size:.63rem;color:var(--muted);margin-bottom:12px;line-height:1.6;background:rgba(var(--blue-rgb),.06);border:1px solid rgba(var(--blue-rgb),.15);border-radius:8px;padding:9px 12px">
       <strong style="color:var(--blue)">Automaticky:</strong> Cena (live), DPS (24h z Finnhub), D/E + P/B + Payout (kvartálně z Finnhub)<br>
       <strong style="color:var(--yellow)">Ručně 1× kvartálně:</strong> NAV (BDC), NII/AFFO coverage (BDC/REIT) — Finnhub free tyto neposkytuje<br>
       <strong style="color:var(--muted)">Bezriziková sazba (rf):</strong> orientačně 1× měsíčně
@@ -1118,7 +1119,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v14.1';
+const APP_VERSION = 'v14.2';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -2060,30 +2061,49 @@ function getCurrentMonthDividend(){
   return monthly[currentMonth];
 }
 
+function monthKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+// Doplní všechny uzavřené měsíce, které v historii chybí (dřív se ukládalo jen
+// když byla aplikace otevřená přesně 1. dne v měsíci, takže historie zůstávala prázdná).
+// Při prvním spuštění se dopočítá posledních 12 měsíců jako odhad podle dnešních pozic.
 function checkAndSaveMonthlyDividend(){
   const history = loadDividendHistory();
+  const have = new Set(history.map(h => h.month));
   const now = new Date();
-  const currentKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  // Ulož předchozí měsíc pokud ještě není v historii (první den nového měsíce)
-  if(now.getDate() === 1){
-    const prevDate = new Date(now.getFullYear(), now.getMonth()-1, 1);
-    const prevKey = `${prevDate.getFullYear()}-${String(prevDate.getMonth()+1).padStart(2,'0')}`;
-    if(!history.find(h => h.month === prevKey)){
-      const monthly = calculateMonthlyDividends();
-      const prevDiv = monthly[prevDate.getMonth()];
-      history.push({ month: prevKey, grossDiv: prevDiv, netDiv: prevDiv * 0.85, timestamp: Date.now() });
-      while(history.length > 60) history.shift();
-      saveDividendHistory(history);
-      return true;
-    }
+  const monthly = calculateMonthlyDividends();
+  if(!monthly.some(v => v > 0)) return false;   // data ještě nejsou načtená
+  const backfill = history.length === 0;
+  const span = backfill ? 12 : 60;
+  let added = 0;
+  for(let i = span; i >= 1; i--){
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const k = monthKey(d);
+    if(have.has(k)) continue;
+    if(!backfill && history.length && k < history.reduce((a,h) => h.month < a ? h.month : a, '9999')) continue;
+    const gross = monthly[d.getMonth()];
+    history.push({ month:k, grossDiv:gross, netDiv:gross*0.85, timestamp:Date.now(), ...(backfill ? {estimated:true} : {}) });
+    added++;
   }
-  return false;
+  if(!added) return false;
+  history.sort((a,b) => a.month.localeCompare(b.month));
+  while(history.length > 60) history.shift();
+  saveDividendHistory(history);
+  return true;
+}
+// Sloučení historie z jiného zařízení: skutečný záznam má přednost před odhadem
+function mergeDividendHistory(remote){
+  if(!Array.isArray(remote)) return;
+  const map = {};
+  loadDividendHistory().forEach(h => map[h.month] = h);
+  remote.forEach(h => { const l = map[h.month]; if(!l || (l.estimated && !h.estimated)) map[h.month] = h; });
+  const merged = Object.values(map).sort((a,b) => a.month.localeCompare(b.month)).slice(-60);
+  saveDividendHistory(merged);
 }
 
 // ═══════════════════════════════════════════════════════════════
 // RENDER
 // ═══════════════════════════════════════════════════════════════
 function updateDividendDisplay(){
+  checkAndSaveMonthlyDividend();
   const monthly = calculateMonthlyDividends();
   const currentMonthIdx = new Date().getMonth();
   const currentMonthGross = monthly[currentMonthIdx];
@@ -2093,7 +2113,7 @@ function updateDividendDisplay(){
   
   const MONTH_NAMES_CZ = ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
   document.getElementById('currentMonthLabel').textContent = MONTH_NAMES_CZ[currentMonthIdx].toUpperCase();
-  document.getElementById('currentMonthDiv').textContent = fmtUSD(currentMonthGross);
+  document.getElementById('currentMonthDiv').textContent = fmtUSD(currentMonthGross * 0.85);
   document.getElementById('netMonth').textContent = fmtUSD(avgNetMonthly);
   document.getElementById('netYear').textContent = fmtUSD(totalNetYear) + ' / rok (netto)';
   document.getElementById('kpiMonthlyNet').textContent = fmtUSD(avgNetMonthly);
@@ -2101,18 +2121,18 @@ function updateDividendDisplay(){
 
   const history = loadDividendHistory();
   if(history.length > 0){
-    const histRows = history.slice(-6).map(h => {
+    const histRows = history.slice(-6).reverse().map(h => {
       const [yr, mo] = h.month.split('-');
       const moName = MONTH_NAMES_CZ[parseInt(mo)-1] || h.month;
       return `<div style="display:flex;justify-content:space-between;font-size:.58rem;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.05)">
         <span style="color:var(--muted)">${moName} ${yr}</span>
-        <span style="color:var(--green);font-weight:600">$${h.netDiv.toFixed(2)} netto</span>
+        <span style="color:var(--green);font-weight:600">$${h.netDiv.toFixed(2)} netto${h.estimated ? ' <span style="color:var(--muted);font-weight:400">odhad</span>' : ''}</span>
       </div>`;
     }).join('');
     document.getElementById('dividendHistory').innerHTML = 
       `<div style="margin-top:10px;font-size:.52rem;color:var(--muted);letter-spacing:.08em;margin-bottom:4px">HISTORIE</div>${histRows}`;
   } else {
-    document.getElementById('dividendHistory').innerHTML = '<span style="font-size:.45rem;">⏳ první záznam bude 1. dne měsíce</span>';
+    document.getElementById('dividendHistory').innerHTML = '';
   }
   renderDividendChart(history);
   renderHistTable();
@@ -2188,6 +2208,7 @@ function renderDividendCalendar(){
   window._calData = calData;
 }
 
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function renderDividendChart(historyData){
   if(typeof Chart === 'undefined') return;
   const ctx = document.getElementById('dividendChart').getContext('2d');
@@ -2197,12 +2218,12 @@ function renderDividendChart(historyData){
   if(months.length === 0){
     ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
     ctx.fillStyle='#64748b';ctx.font='10px DM Mono';ctx.textAlign='center';
-    ctx.fillText('Data se uloží 1. dne měsíce',ctx.canvas.width/2,40);
+    ctx.fillText('Zatím žádná data',ctx.canvas.width/2,40);
     return;
   }
   window.dividendChartInstance = new Chart(ctx,{
     type:'bar',
-    data:{ labels:months, datasets:[{ label:'Čistá dividenda (po 15%)', data:netDivs, backgroundColor:'#2bb37e', borderRadius:6, borderColor:'#2bb37e', borderWidth:1 }] },
+    data:{ labels:months, datasets:[{ label:'Čistá dividenda (po 15%)', data:netDivs, backgroundColor:h=>historyData[h.dataIndex]&&historyData[h.dataIndex].estimated?'rgba('+cssVar('--green-rgb')+',.35)':cssVar('--green'), borderRadius:6, borderColor:cssVar('--green'), borderWidth:1 }] },
     options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:ctx=>' $'+ctx.raw.toFixed(2) } } }, scales:{ y:{ ticks:{ callback:v=>'$'+v.toFixed(0) } } } }
   });
 }
@@ -2319,7 +2340,7 @@ function fmtBig(n){
 function recColor(r){
   if(!r) return 'var(--muted)';
   if(r==='strong_buy') return 'var(--green)';
-  if(r==='buy') return '#22c55e';
+  if(r==='buy') return 'var(--green)';
   if(r==='hold') return 'var(--yellow)';
   return 'var(--red)';
 }
@@ -2703,7 +2724,7 @@ function render(){
     const diff = getSectorDiffLocal(t);
     const [sig, sigC] = getSignal(sObj.score, sObj.trap, diff, getFVValuation(t));
     const qty = portfolio.qty[t] || 0;
-    const bar = `<div class="score-wrap"><span style="color:${sObj.score>=75?'#16a34a':sObj.score>=50?'#d97706':'#dc2626'}">${sObj.score}</span><div class="score-bar"><div class="score-fill" style="width:${sObj.score}%;background:${sObj.score>=75?'#16a34a':sObj.score>=50?'#d97706':'#dc2626'}"></div></div></div>`;
+    const bar = `<div class="score-wrap"><span style="color:${sObj.score>=75?'var(--green)':sObj.score>=50?'#d97706':'#dc2626'}">${sObj.score}</span><div class="score-bar"><div class="score-fill" style="width:${sObj.score}%;background:${sObj.score>=75?'var(--green)':sObj.score>=50?'#d97706':'#dc2626'}"></div></div></div>`;
     // Badge pokud je nadváha a signál byl potlačen
     const overweight = diff < -2;
     let sigCell = overweight
@@ -2908,7 +2929,7 @@ function confirmAutoBuy(){
   document.getElementById('apResult').innerHTML = `<div style="color:var(--muted);font-size:.62rem">POSLEDNÍ NÁKUP</div>
     <div class="ap-best">${t} <span style="font-size:.8rem;color:var(--muted)">+${qty} ks</span></div>
     <hr style="border-color:var(--border);margin:6px 0">
-    ${ranked.slice(0,3).map(r=>`<div class="ap-row"><span>${r.t}</span><span style="color:${r.score>=75?'#16a34a':r.score>=50?'#d97706':'#dc2626'}">${r.score}</span></div>`).join('')}`;
+    ${ranked.slice(0,3).map(r=>`<div class="ap-row"><span>${r.t}</span><span style="color:${r.score>=75?'var(--green)':r.score>=50?'#d97706':'#dc2626'}">${r.score}</span></div>`).join('')}`;
 
   document.getElementById('purchaseOverlay').classList.add('open');
 }
@@ -2964,7 +2985,7 @@ function closeAutoBuy(){
 // Cílové váhy sektorů (%)
 const TARGET_WEIGHTS = {
   'BDC':    { target: 47, color: '#0284c7', label: 'BDC' },
-  'REIT':   { target: 22, color: '#16a34a', label: 'REIT' },
+  'REIT':   { target: 22, color: '#94a3b8', label: 'REIT' },
   'Other':  { target: 11, color: '#d97706', label: 'Telco/Tabák' },
   'Pharma': { target:  9, color: '#7c3aed', label: 'Pharma' },
   'Staples':{ target:  6, color: '#0891b2', label: 'Consumer Staples' },
@@ -3064,7 +3085,7 @@ function renderSectorPie(){
       // Progress bar: fill = actual, marker = target
       const fillW  = Math.min(actual, 100);
       const markL  = Math.min(target, 100);
-      const fillColor = isOver ? '#dc2626' : isUnder ? '#16a34a' : '#64748b';
+      const fillColor = isOver ? '#dc2626' : isUnder ? 'var(--green)' : '#64748b';
       tblHtml += `
       <div style="margin-bottom:7px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
@@ -3144,7 +3165,7 @@ function renderRebalance(){
         const highlight = isUnder && (tk.sig.includes('BUY') || tk.sig.includes('STRONG'));
         const clickable = highlight;
         return `<span style="display:inline-flex;align-items:center;gap:3px;margin-right:4px;
-          ${highlight ? 'background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.3);border-radius:6px;padding:1px 5px;cursor:pointer;transition:all .15s' : ''}
+          ${highlight ? 'background:rgba(var(--green-rgb),.1);border:1px solid rgba(var(--green-rgb),.3);border-radius:6px;padding:1px 5px;cursor:pointer;transition:all .15s' : ''}
           ${highlight ? 'title="Klikni pro Auto Buy"' : ''}"
           ${clickable ? `onclick="openAutoBuyFor('${tk.t}')" title="Klikni → Auto Buy"` : ''}>
           <span style="font-weight:600;font-family:var(--font-mono);font-size:.65rem${clickable?';text-decoration:underline dotted':''}">${tk.t}</span>
@@ -3154,7 +3175,7 @@ function renderRebalance(){
       }).join('');
     } else if(suggestions.length > 0){
       tickerHtml = `<span style="color:var(--muted);font-size:.6rem">chybí pozice →</span> ` +
-        suggestions.map(s => `<span style="font-family:var(--font-mono);font-size:.62rem;color:var(--blue);background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.2);border-radius:5px;padding:1px 5px;cursor:pointer" onclick="prefillTicker('${s}')">${s}</span>`).join(' ');
+        suggestions.map(s => `<span style="font-family:var(--font-mono);font-size:.62rem;color:var(--blue);background:rgba(var(--blue-rgb),.08);border:1px solid rgba(var(--blue-rgb),.2);border-radius:5px;padding:1px 5px;cursor:pointer" onclick="prefillTicker('${s}')">${s}</span>`).join(' ');
     } else {
       tickerHtml = `<span style="color:var(--muted);font-size:.6rem">—</span>`;
     }
@@ -3162,9 +3183,9 @@ function renderRebalance(){
     // Doporučení: pokud je podváženo a má BUY signál → zvýrazni
     const hasBuySignal = tickers.some(tk => tk.sig.includes('BUY'));
     const actionBadge = isUnder && hasBuySignal
-      ? `<span style="font-size:.58rem;background:rgba(22,163,74,.15);color:var(--green);border:1px solid rgba(22,163,74,.3);border-radius:6px;padding:1px 6px;margin-left:4px">⭐ nakoupit</span>`
+      ? `<span style="font-size:.58rem;background:rgba(var(--green-rgb),.15);color:var(--green);border:1px solid rgba(var(--green-rgb),.3);border-radius:6px;padding:1px 6px;margin-left:4px">⭐ nakoupit</span>`
       : isUnder && suggestions.length > 0
-      ? `<span style="font-size:.58rem;background:rgba(2,132,199,.1);color:var(--blue);border:1px solid rgba(2,132,199,.25);border-radius:6px;padding:1px 6px;margin-left:4px">➕ nová pozice</span>`
+      ? `<span style="font-size:.58rem;background:rgba(var(--blue-rgb),.1);color:var(--blue);border:1px solid rgba(var(--blue-rgb),.25);border-radius:6px;padding:1px 6px;margin-left:4px">➕ nová pozice</span>`
       : '';
 
     html += `
@@ -3215,7 +3236,7 @@ function renderChart(){
     return;
   }
   if(chartInst)chartInst.destroy();
-  chartInst=new Chart(ctx,{type:'line',data:{labels:pts.map(p=>p.label),datasets:[{data:pts.map(p=>+p.value.toFixed(0)),borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.08)',borderWidth:1.5,pointRadius:3,pointBackgroundColor:'#16a34a',fill:true,tension:.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toLocaleString('en-US')}}},scales:{x:{grid:{color:'rgba(203,213,225,.5)'},ticks:{font:{size:9}}},y:{grid:{color:'rgba(203,213,225,.5)'},ticks:{callback:v=>'$'+v.toLocaleString('en-US')}}}}});
+  chartInst=new Chart(ctx,{type:'line',data:{labels:pts.map(p=>p.label),datasets:[{data:pts.map(p=>+p.value.toFixed(0)),borderColor:cssVar('--green'),backgroundColor:'rgba('+cssVar('--green-rgb')+',.08)',borderWidth:1.5,pointRadius:3,pointBackgroundColor:cssVar('--green'),fill:true,tension:.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toLocaleString('en-US')}}},scales:{x:{grid:{color:'rgba(203,213,225,.5)'},ticks:{font:{size:9}}},y:{grid:{color:'rgba(203,213,225,.5)'},ticks:{callback:v=>'$'+v.toLocaleString('en-US')}}}}});
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -3447,12 +3468,9 @@ function checkFirstDay(){
   const now=new Date();
   const lastCheck=localStorage.getItem('lastDivCheck');
   const todayKey=`${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
-  if(now.getDate()===1 && lastCheck!==todayKey){
-    if(checkAndSaveMonthlyDividend()){
-      localStorage.setItem('lastDivCheck', todayKey);
-      updateDividendDisplay();
-      toast('📅 Měsíční dividenda uložena');
-    }
+  if(lastCheck!==todayKey && checkAndSaveMonthlyDividend()){
+    localStorage.setItem('lastDivCheck', todayKey);
+    updateDividendDisplay();
   }
   const nextUpdate=new Date(); nextUpdate.setMonth(nextUpdate.getMonth()+1); nextUpdate.setDate(1);
   const daysUntil=Math.ceil((nextUpdate - now)/(1000*60*60*24));
@@ -3643,9 +3661,9 @@ function openCalModal(idx){
   const box = document.getElementById('calModalBox');
 
   // Zvýrazni aktuální měsíc modrou linkou
-  box.style.borderColor = isCurrent ? 'var(--blue)' : 'var(--border)';
+  box.style.borderColor = isCurrent ? 'var(--green)' : 'var(--border)';
   box.style.boxShadow = isCurrent
-    ? '0 12px 48px rgba(0,0,0,.5), 0 0 0 1px rgba(2,132,199,.4)'
+    ? '0 12px 48px rgba(0,0,0,.5), 0 0 0 1px rgba(var(--green-rgb),.4)'
     : '0 12px 48px rgba(0,0,0,.5)';
 
   document.getElementById('calModalTitle').textContent =
@@ -3727,14 +3745,14 @@ function renderHistTable(){
     const isEstimate = h.estimated;
     return `<div style="margin-bottom:8px">
       <div style="display:flex;justify-content:space-between;margin-bottom:2px">
-        <span style="color:var(--muted);font-size:.6rem">${moName} ${yr}${isEstimate ? ' <span style="color:var(--yellow);font-size:.5rem">odhad</span>' : ''}</span>
+        <span style="color:var(--muted);font-size:.6rem">${moName} ${yr}${isEstimate ? ' <span style="color:var(--muted);font-size:.5rem">' + (h.month === currentKey ? 'tento měsíc' : 'odhad') + '</span>' : ''}</span>
         <div style="text-align:right">
           <span style="color:var(--green);font-weight:600">$${h.netDiv.toFixed(2)}</span>
           <span style="color:var(--muted);font-size:.55rem"> netto</span>
         </div>
       </div>
       <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden">
-        <div style="height:100%;width:${barW}%;background:${isEstimate ? 'var(--yellow)' : 'var(--green)'};border-radius:2px;transition:width .3s"></div>
+        <div style="height:100%;width:${barW}%;background:${isEstimate ? 'rgba(var(--green-rgb),.4)' : 'var(--green)'};border-radius:2px;transition:width .3s"></div>
       </div>
     </div>`;
   }).join('');
@@ -3952,6 +3970,7 @@ function ghSerialize(){
     rfOverride,
     dpsCache:      JSON.parse(localStorage.getItem(DPS_CACHE_KEY)||'{}'),
     fundCache:     JSON.parse(localStorage.getItem(FUND_CACHE_KEY)||'{}'),
+    divHistory:    loadDividendHistory(),
   };
 }
 
@@ -3995,6 +4014,7 @@ function ghApply(data){
   if(data.rfOverride !== undefined) rfOverride = data.rfOverride;
   if(data.dpsCache)  localStorage.setItem(DPS_CACHE_KEY,  JSON.stringify(data.dpsCache));
   if(data.fundCache) localStorage.setItem(FUND_CACHE_KEY, JSON.stringify(data.fundCache));
+  if(data.divHistory) mergeDividendHistory(data.divHistory);
   // Ulož i do localStorage aby přežil reload
   try{ localStorage.setItem('portfolio_v8', JSON.stringify({
     qty: portfolio.qty, tickers: portfolio.tickers, sectors: portfolio.sectors,
