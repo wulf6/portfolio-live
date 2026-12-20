@@ -566,7 +566,6 @@ a{color:var(--blue)}
 .bnav button{background:none;border:0;color:var(--muted);font:600 .56rem var(--font-ui);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;cursor:pointer}
 .bnav button.on{color:var(--text)}
 .bnav button.on svg{color:var(--green)}
-.bnav .fab{width:50px;height:50px;min-height:0;margin:0 auto;border-radius:16px;background:var(--green);color:var(--on-green);font-size:1.875rem;font-weight:300;line-height:1}
 body{padding-bottom:88px}
 @media(min-width:1024px){html:not(.tablet) .bnav{display:none}html:not(.tablet) body{padding-bottom:24px}}
 @media(max-width:1023px){.tab-hidden{display:none!important}}
@@ -687,7 +686,6 @@ td.stale small{display:block;font-size:.52rem;opacity:.85}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ═══ v15 — DLUHOPISY ═══ */
-.bnav{grid-template-columns:repeat(6,1fr)}
 .bonds{scroll-margin-top:70px;display:flex;flex-direction:column;gap:10px;min-width:0;grid-column:1/-1}
 .b-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .b-kpis .kpi:first-child{grid-column:auto;padding:12px 14px;background:var(--card)}
@@ -749,6 +747,15 @@ html.dark .b-form input{color-scheme:dark}
 .bnav{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:1023px){body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 html.tablet body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* ═══ v15.4 — klidnější spodní lišta: pět stejných záložek, přidávání je v kartách ═══ */
+.bnav{padding-top:8px}
+@media(min-width:600px){.bnav{padding-left:max(4px,calc(50vw - 340px));padding-right:max(4px,calc(50vw - 340px))}}
+.bnav button{font-size:min(.64rem,3.1vw);gap:4px;min-width:0;white-space:nowrap}
+.bnav button svg{box-sizing:content-box;padding:4px 16px;border-radius:99px;transition:background .15s}
+.bnav button.on svg{background:rgba(var(--blue-rgb),.16)}
+@media(min-width:1024px){html:not(.tablet) .pos-add{display:none}}
+@media(max-width:599px){.kpi-row .kpi:not(:first-child){padding-left:10px;padding-right:8px}.kpi-row .kpi:not(:first-child) .kpi-val{font-size:min(1.1rem,4.1vw);letter-spacing:-.01em}}
 
 /* ═══ v15.2 — tablet na šířku: stejné záložky jako na výšku, celé tabulky ═══ */
 html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
@@ -1118,7 +1125,7 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 <div class="main-grid">
 
   <div class="card" data-tab-of="pozice">
-    <div class="card-header"><span class="card-title">Pozice</span><span style="font-size:.65rem;" id="posCount">— holdings</span></div>
+    <div class="card-header"><span class="card-title">Pozice <span class="b-sub" style="font-weight:400;margin-left:4px" id="posCount">— holdings</span></span><button class="btn2 pos-add" onclick="openModal()">Přidat</button></div>
     <div style="overflow-x:auto">
     <table class="tbl">
       <thead>
@@ -1253,7 +1260,6 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
   <button data-tab="prehled" onclick="setTab('prehled')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Přehled</button>
   <button data-tab="pozice" onclick="setTab('pozice')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Pozice</button>
   <button data-tab="dluhopisy" onclick="setTab('dluhopisy')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9.5 16.5l5-6M10 11h.01M14 16h.01"/></svg>Dluhopisy</button>
-  <button class="fab" onclick="fabAdd()" aria-label="Přidat">+</button>
   <button data-tab="dividendy" onclick="setTab('dividendy')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Dividendy</button>
   <button data-tab="analyza" onclick="setTab('analyza')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analýza</button>
 </nav>
@@ -1271,7 +1277,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v15.3';
+const APP_VERSION = 'v15.4';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -4913,7 +4919,6 @@ function exportBonds(){
   a.download = 'dluhopisy-' + bToday() + '.json'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-function fabAdd(){ if(document.body.dataset.tab === 'dluhopisy') openBondForm(); else openModal(); }
 
 loadBonds();
 renderBonds();
