@@ -789,12 +789,16 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
     </div>
     <div class="form-grid">
       <div class="form-row"><label>Aktuální cena (USD)</label><input id="addPrice" type="number" step="0.01" placeholder="Auto"></div>
-      <div class="form-row"><label>Počet akcií</label><input id="addShares" type="number" value="100" min="1"></div>
+      <div class="form-row"><label>Počet kusů</label><input id="addShares" type="text" inputmode="decimal" placeholder="33"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Nákupní cena za kus (USD)</label><input id="addCost" type="text" inputmode="decimal" placeholder="10"></div>
+      <div class="form-row"><label>Datum nákupu</label><input id="addDate" type="date"></div>
     </div>
     <div class="form-grid">
       <div class="form-row"><label>Dividenda % (roční)</label><input id="addYield" type="number" step="0.1" placeholder="např. 3.0"></div>
       <div class="form-row"><label>Sektor</label>
-        <select id="addSector"><option value="BDC">BDC</option><option value="REIT">REIT</option><option value="Other">Other</option><option value="Pharma">Pharma</option></select>
+        <select id="addSector"><option value="BDC">BDC</option><option value="REIT">REIT</option><option value="Energy">Energetika / MLP</option><option value="Other">Telco / tabák / ostatní</option><option value="Pharma">Farmacie</option><option value="Staples">Spotřební zboží</option></select>
       </div>
     </div>
     <div class="err-msg" id="modalErr"></div>
@@ -802,6 +806,23 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
       <button class="btn-cancel" onclick="closeModal()">Zrušit</button>
       <button class="btn-confirm" onclick="addTicker()">Přidat do portfolia</button>
     </div>
+  </div>
+</div>
+
+<!-- Nákupy a prodeje titulu -->
+<div class="modal-overlay" id="lotOverlay" onclick="if(event.target===this)closeLots()">
+  <div class="modal sheet">
+    <div class="sheet-head"><h3 id="lotTitle"></h3><button class="x" onclick="closeLots()" aria-label="Zavřít">✕</button></div>
+    <div id="lotSum"></div>
+    <form class="b-form" id="lotForm" onsubmit="saveLot(event)" autocomplete="off" novalidate style="margin:10px 0">
+      <label>Typ<select name="k"><option value="buy">nákup</option><option value="sell">prodej</option></select></label>
+      <label>Datum<input name="d" type="date"></label>
+      <label>Počet kusů<input name="q" inputmode="decimal" placeholder="33"></label>
+      <label>Cena za kus ($)<input name="p" inputmode="decimal" placeholder="10"></label>
+      <div class="w err-msg" id="lotErr" role="alert"></div>
+      <div class="w row-btns" style="margin-top:0"><button class="btn2 pri" id="lotSave" type="submit">Přidat</button><button class="btn2" id="lotCancel" type="button" onclick="resetLotForm()">Zrušit úpravu</button></div>
+    </form>
+    <div id="lotList"></div>
   </div>
 </div>
 
@@ -1278,7 +1299,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v15.7';
+const APP_VERSION = 'v15.8';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -2486,31 +2507,6 @@ function toggleDetail(t){
     }
   }
 }
-async function fetchAnalystData(t){
-  const btn=document.getElementById('analystBtn-'+t);
-  const el=document.getElementById('detail-'+t);
-  if(btn){btn.textContent='⏳…';btn.disabled=true;}
-  const key=getFmpKey();
-  if(!key){ if(btn){btn.textContent='❌ Chybí FMP klíč';btn.style.color='var(--red)';btn.disabled=false;} openApiKeyModal(); return; }
-  try{
-    const [tR,rR]=await Promise.all([
-      fetch('https://financialmodelingprep.com/api/v4/price-target-consensus?symbol='+t+'&apikey='+key),
-      fetch('https://financialmodelingprep.com/api/v4/analyst-stock-recommendations?symbol='+t+'&limit=1&apikey='+key)
-    ]);
-    const td=tR.ok?await tR.json():null,rd=rR.ok?await rR.json():null;
-    const tgt=Array.isArray(td)?td[0]:td;
-    if(tgt&&tgt.targetConsensus) yfData[t].targetPrice=parseFloat(tgt.targetConsensus);
-    else if(tgt&&tgt.targetMedian) yfData[t].targetPrice=parseFloat(tgt.targetMedian);
-    const rec=Array.isArray(rd)?rd[0]:rd;
-    if(rec&&rec.analystRatingsStrongBuy!==undefined){
-      const sb=rec.analystRatingsStrongBuy||0,b=rec.analystRatingsbuy||0,h=rec.analystRatingsHold||0,s=rec.analystRatingsSell||0,ss=rec.analystRatingsStrongSell||0,total=sb+b+h+s+ss;
-      if(total>0){const score=(sb*2+b-s-ss*2)/total;yfData[t].recommendation=score>0.8?'strong_buy':score>0.2?'buy':score>-0.2?'hold':'sell';}
-    }
-    if(!yfData[t].targetPrice&&!yfData[t].recommendation){if(btn){btn.textContent='⚠️ FMP nemá data';btn.disabled=false;} return;}
-    if(el&&el.classList.contains('open')) el.innerHTML=renderDetail(t);
-  }catch(e){ if(btn){btn.textContent='❌ '+e.message;btn.style.color='var(--red)';btn.disabled=false;} }
-}
-
 function dItem(label, val, color='', bar=null){
   const barHtml = bar!=null ? `<div class="d-bar"><div class="d-bar-fill" style="width:${Math.min(bar,100)}%;background:${color||'var(--blue)'}"></div></div>` : '';
   return `<div class="d-item"><span class="d-label">${label}</span><span class="d-val" style="color:${color||'var(--text)'}">${val}</span>${barHtml}</div>`;
@@ -2787,6 +2783,7 @@ function renderDetail(t){
   items += dItem('P/E',                 pe!=null?pe.toFixed(1):'—',             peColor);
   items += dItem('Skóre',              s.score+'/100',                          s.score>=75?'var(--green)':s.score>=50?'var(--yellow)':'var(--red)');
   items += fvItems;
+  if(f && f.targetPrice > 0) items += dItem('Cíl analytiků', fmtUSD(f.targetPrice) + (price > 0 ? ` (${f.targetPrice >= price ? '+' : ''}${((f.targetPrice / price - 1) * 100).toFixed(0)} %)` : ''));
   items += dItem('Doporučení',         recLabel(rec)+recSrc,                   recColor(rec));
 
   // ── Nákupní cena — průměrovaný input ─────────────────────────
@@ -2795,63 +2792,12 @@ function renderDetail(t){
   const plPct2 = avgCost ? ((price - avgCost) / avgCost * 100) : null;
   const plColor2 = plVal2 === null ? 'var(--muted)' : plVal2 >= 0 ? 'var(--green)' : 'var(--red)';
   items += `<div class="d-item" style="grid-column:1/-1;margin-top:6px;padding-top:8px;border-top:1px solid var(--border)">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex-wrap:wrap">
-
-      <!-- NÁKUP -->
-      <div>
-        <div style="font-size:.6rem;font-weight:700;color:var(--green);letter-spacing:.08em;margin-bottom:6px">📈 PŘIDAT NÁKUP</div>
-        <div style="display:flex;flex-direction:column;gap:5px">
-          <div style="display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 8px">
-            <span style="font-size:.6rem;color:var(--muted)">ks</span>
-            <input id="cost-qty-${t}" type="number" min="1" step="1" placeholder="počet"
-              style="width:55px;background:none;border:none;color:var(--text);font-family:var(--font-mono);font-size:.72rem;outline:none"
-              onclick="event.stopPropagation()">
-          </div>
-          <div style="display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 8px">
-            <span style="font-size:.6rem;color:var(--muted)">$</span>
-            <input id="cost-input-${t}" type="number" step="0.01" min="0" placeholder="cena/ks"
-              style="width:70px;background:none;border:none;color:var(--text);font-family:var(--font-mono);font-size:.72rem;outline:none"
-              onclick="event.stopPropagation()">
-          </div>
-          <button class="pill pill-add" style="font-size:.6rem;padding:5px 10px"
-            onclick="event.stopPropagation();addPurchasePrice('${t}')">+ Přidat</button>
-        </div>
-      </div>
-
-      <!-- PRODEJ -->
-      <div>
-        <div style="font-size:.6rem;font-weight:700;color:var(--red);letter-spacing:.08em;margin-bottom:6px">📉 PRODAT</div>
-        <div style="display:flex;flex-direction:column;gap:5px">
-          <div style="display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 8px">
-            <span style="font-size:.6rem;color:var(--muted)">ks</span>
-            <input id="sell-qty-${t}" type="number" min="1" step="1" placeholder="počet"
-              style="width:55px;background:none;border:none;color:var(--text);font-family:var(--font-mono);font-size:.72rem;outline:none"
-              onclick="event.stopPropagation()">
-          </div>
-          <div style="display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 8px">
-            <span style="font-size:.6rem;color:var(--muted)">$</span>
-            <input id="sell-price-${t}" type="number" step="0.01" min="0" placeholder="cena/ks"
-              style="width:70px;background:none;border:none;color:var(--text);font-family:var(--font-mono);font-size:.72rem;outline:none"
-              onclick="event.stopPropagation()">
-          </div>
-          <div style="display:flex;gap:5px">
-            <button class="pill" style="font-size:.6rem;padding:5px 10px;color:var(--red);border-color:var(--red);flex:1"
-              onclick="event.stopPropagation();sellShares('${t}')">− Prodat</button>
-            <button class="pill" style="font-size:.6rem;padding:5px 10px;color:var(--red);border-color:var(--red)"
-              title="Smazat celou pozici" onclick="event.stopPropagation();if(confirm('Smazat ${t}?'))removeTicker('${t}')">🗑</button>
-          </div>
-        </div>
-      </div>
-
+    <div style="font-size:.72rem;line-height:1.8">${avgCost ? `Průměrná nákupní cena <b>${fmtUSD(avgCost)}</b>, celkem <b>${fmtQty(portfolio.qty[t])} ks</b><br>Zisk / ztráta <b style="color:${plColor2}">${plVal2>=0?'+':''}${fmtUSD(plVal2,0)} (${plPct2>=0?'+':''}${plPct2.toFixed(1)} %)</b>` : `Celkem <b>${fmtQty(portfolio.qty[t])} ks</b>, nákupní cena není zadaná.`}</div>
+    <div class="row-btns" style="margin-top:8px">
+      <button class="btn2 pri" onclick="event.stopPropagation();openLots('${t}')">Nákupy a prodeje</button>
+      <button class="btn2" id="analystBtn-${t}" onclick="event.stopPropagation();fetchAnalystData('${t}')">Analytici</button>
+      <button class="btn2" style="color:var(--red);margin-left:auto" onclick="event.stopPropagation();if(confirm('Smazat ${t} i s historií nákupů?'))removeTicker('${t}')">Smazat</button>
     </div>
-
-    ${avgCost ? `
-    <div style="margin-top:10px;font-size:.65rem;font-family:var(--font-mono);line-height:1.9;padding-top:8px;border-top:1px solid var(--border)">
-      Průměr nák. cena: <b>$${Number(avgCost).toFixed(2)}</b> &nbsp;|&nbsp; Celkem ks: <b>${portfolio.qty[t]||0}</b><br>
-      Zisk/Ztráta: <b style="color:${plColor2}">${plVal2>=0?'+':''}$${plVal2.toFixed(0)} (${plPct2>=0?'+':''}${plPct2.toFixed(1)}%)</b>
-      &nbsp;<button class="pill" style="font-size:.55rem;padding:2px 7px;color:var(--red);border-color:var(--red)"
-        onclick="event.stopPropagation();clearPurchasePrice('${t}')">Smazat historii cen</button>
-    </div>` : '<div style="font-size:.58rem;color:var(--muted);margin-top:6px">Zadej počet ks a cenu — průměr se vypočítá automaticky.</div>'}
   </div>`;
 
   // ── Live data z Finnhub (po enrichmentu) ─────────────────────
@@ -2935,7 +2881,7 @@ function render(){
       <td style="color:${plColor}">${plText}</td>
       <td>${bar}</td>
       <td>${sigCell}</td>
-      <td style="text-align:center;font-family:var(--font-mono);font-weight:700"><span style="border:1px solid var(--border);border-radius:6px;padding:2px 8px">${qty}</span></td>
+      <td style="text-align:center;font-family:var(--font-mono);font-weight:700"><span style="border:1px solid var(--border);border-radius:6px;padding:2px 8px">${fmtQty(qty)}</span></td>
     </tr>
     <tr class="detail-row"><td colspan="9"><div class="detail-panel" id="detail-${t}"></div></td></tr>`;
   });
@@ -2978,22 +2924,6 @@ function render(){
   setTimeout(renderNextBuy, 50);
 }
 
-function changeQty(ticker, delta){
-  let newQty = Math.max(0, (portfolio.qty[ticker]||0) + delta);
-  portfolio.qty[ticker] = newQty;
-  if(newQty === 0) removeTicker(ticker);
-  else { render(); ghScheduleSave(); }
-}
-
-function setQty(ticker, val){
-  let newQty = parseInt(val);
-  if(isNaN(newQty)) newQty = 0;
-  newQty = Math.max(0, newQty);
-  portfolio.qty[ticker] = newQty;
-  if(newQty === 0) removeTicker(ticker);
-  else { render(); ghScheduleSave(); }
-}
-
 function removeTicker(ticker){
   const idx = portfolio.tickers.indexOf(ticker);
   if(idx !== -1){
@@ -3001,6 +2931,7 @@ function removeTicker(ticker){
     delete portfolio.sectors[ticker]; delete portfolio.qty[ticker]; delete portfolio.fallback[ticker];
     delete dividendData[ticker]; delete dividendGrowth[ticker]; delete fundamentals[ticker];
     delete prices[ticker];
+    delete (portfolio.lots||{})[ticker]; delete (portfolio.avgCost||{})[ticker]; delete (portfolio.costQty||{})[ticker];
     render();
     toast('🗑 '+ticker+' odstraněn');
     ghScheduleSave();
@@ -3090,16 +3021,9 @@ function confirmAutoBuy(){
   const [sig, sigC] = nbSignal(t, sObj);
   const totalCost = qty * price;
   const newQty = (portfolio.qty[t]||0) + qty;
-  // Průměrná nákupní cena z dosavadních kusů a nového nákupu; bez ní by seděl počet, ale ne zisk
-  if(!portfolio.avgCost) portfolio.avgCost = {};
-  if(!portfolio.costQty) portfolio.costQty = {};
-  const cq = portfolio.costQty[t] || 0, ca = portfolio.avgCost[t] || 0, base = ca > 0 ? cq : 0;
-  portfolio.avgCost[t] = (ca * base + totalCost) / (base + qty);
-  portfolio.costQty[t] = base + qty;
-  portfolio.qty[t] = newQty;
   closeAutoBuy();
-  render(); dailySnapshot();
-  ghScheduleSave();
+  addLot(t, {k:'buy', d:bToday(), q:qty, p:price});
+  dailySnapshot();
 
   // ── Zobraz "Co jsi koupil" modal ──
   document.getElementById('purch-ticker').textContent = t;
@@ -3534,7 +3458,9 @@ function openModal(){
   document.getElementById('addTicker').value='';
   document.getElementById('addName').value='';
   document.getElementById('addPrice').value='';
-  document.getElementById('addShares').value='100';
+  document.getElementById('addShares').value='';
+  document.getElementById('addCost').value='';
+  document.getElementById('addDate').value=bToday();
   document.getElementById('addYield').value='';
   document.getElementById('addSector').value='Other';
   document.getElementById('priceLoadStatus').textContent='';
@@ -3578,29 +3504,32 @@ async function fetchFundamentals(t){
   }catch(e){ return false; }
 }
 
+// Cílová cena a hodnocení analytiků z FMP (rozhraní /stable)
+async function fmpGet(path, t, key){
+  const r = await fetch(`https://financialmodelingprep.com/stable/${path}?symbol=${encodeURIComponent(t)}&apikey=${encodeURIComponent(key)}`);
+  if(r.status === 401) throw new Error('klíč FMP není platný');
+  if(r.status === 402 || r.status === 403) throw new Error('tvůj tarif FMP tento titul nebo údaj neobsahuje');
+  if(r.status === 429) throw new Error('denní limit FMP je vyčerpaný');
+  if(!r.ok) throw new Error('FMP vrátilo chybu ' + r.status);
+  const d = await r.json();
+  if(d && d['Error Message']) throw new Error('FMP data neposkytlo, zkontroluj klíč a tarif');
+  return Array.isArray(d) ? d[0] : d;
+}
 async function fetchAnalystData(t){
-  const btn=document.getElementById('analystBtn-'+t);
-  const el=document.getElementById('detail-'+t);
-  if(btn){btn.textContent='⏳…';btn.disabled=true;}
-  const key=getFmpKey();
-  if(!key){ if(btn){btn.textContent='❌ Chybí FMP klíč';btn.style.color='var(--red)';btn.disabled=false;} openApiKeyModal(); return; }
-  try{
-    const [tR,rR]=await Promise.all([
-      fetch('https://financialmodelingprep.com/api/v4/price-target-consensus?symbol='+t+'&apikey='+key),
-      fetch('https://financialmodelingprep.com/api/v4/analyst-stock-recommendations?symbol='+t+'&limit=1&apikey='+key)
-    ]);
-    const td=tR.ok?await tR.json():null,rd=rR.ok?await rR.json():null;
-    const tgt=Array.isArray(td)?td[0]:td;
-    if(tgt&&tgt.targetConsensus) yfData[t].targetPrice=parseFloat(tgt.targetConsensus);
-    else if(tgt&&tgt.targetMedian) yfData[t].targetPrice=parseFloat(tgt.targetMedian);
-    const rec=Array.isArray(rd)?rd[0]:rd;
-    if(rec&&rec.analystRatingsStrongBuy!==undefined){
-      const sb=rec.analystRatingsStrongBuy||0,b=rec.analystRatingsbuy||0,h=rec.analystRatingsHold||0,s=rec.analystRatingsSell||0,ss=rec.analystRatingsStrongSell||0,total=sb+b+h+s+ss;
-      if(total>0){const score=(sb*2+b-s-ss*2)/total;yfData[t].recommendation=score>0.8?'strong_buy':score>0.2?'buy':score>-0.2?'hold':'sell';}
-    }
-    if(!yfData[t].targetPrice&&!yfData[t].recommendation){if(btn){btn.textContent='⚠️ FMP nemá data';btn.disabled=false;} return;}
-    if(el&&el.classList.contains('open')) el.innerHTML=renderDetail(t);
-  }catch(e){ if(btn){btn.textContent='❌ '+e.message;btn.style.color='var(--red)';btn.disabled=false;} }
+  const key = getFmpKey();
+  if(!key){ toast('Nejdřív zadej FMP API klíč'); openSettings('keys'); return; }
+  const btn = document.getElementById('analystBtn-' + t);
+  if(btn){ btn.textContent = 'Načítám…'; btn.disabled = true; }
+  const [a, b] = await Promise.allSettled([fmpGet('price-target-consensus', t, key), fmpGet('grades-consensus', t, key)]);
+  if(!yfData[t]) initLocalYfData(t);
+  const tg = a.value && parseFloat(a.value.targetConsensus || a.value.targetMedian), g = b.value || {};
+  const c = ['strongBuy', 'buy', 'hold', 'sell', 'strongSell'].map(k => +g[k] || 0), n = c.reduce((x, y) => x + y, 0);
+  if(tg > 0) yfData[t].targetPrice = tg;
+  if(n > 0){ const sc = (c[0] * 2 + c[1] - c[3] - c[4] * 2) / n; yfData[t].recommendation = sc > 0.8 ? 'strong_buy' : sc > 0.2 ? 'buy' : sc > -0.2 ? 'hold' : 'sell'; }
+  const el = document.getElementById('detail-' + t);
+  if(el && el.classList.contains('open')) el.innerHTML = renderDetail(t);
+  const e = a.reason || b.reason;
+  toast(tg > 0 || n > 0 ? `${t}: ${[tg > 0 ? 'cílová cena ' + fmtUSD(tg) : '', n ? n + ' hodnocení' : ''].filter(Boolean).join(', ')}` : `${t}: ${e ? (e.message === 'Failed to fetch' ? 'FMP se nepodařilo načíst' : e.message) : 'FMP nemá data'}`);
 }
 
 async function fetchFundamentalsForAdd(ticker){
@@ -3651,18 +3580,21 @@ function addTicker(){
   const ticker=document.getElementById('addTicker').value.trim().toUpperCase();
   const name=document.getElementById('addName').value.trim();
   let price=parseFloat(document.getElementById('addPrice').value);
-  const shares=parseInt(document.getElementById('addShares').value);
+  const shares=bNum(document.getElementById('addShares').value), cost=bNum(document.getElementById('addCost').value), buyDay=document.getElementById('addDate').value;
   let yieldPct=parseFloat(document.getElementById('addYield').value);
   const sector=document.getElementById('addSector').value;
   const errEl=document.getElementById('modalErr');
   if(!ticker){ errEl.textContent='Zadej ticker'; return; }
   if(portfolio.tickers.includes(ticker)){ errEl.textContent=ticker+' již v portfoliu je'; return; }
-  if(isNaN(shares) || shares<=0){ errEl.textContent='Počet akcií >0'; return; }
+  if(!/^[A-Z0-9.\-]{1,10}$/.test(ticker)){ errEl.textContent='Zkontroluj ticker'; return; }
+  if(!(shares>0)){ errEl.textContent='Zadej počet kusů'; return; }
+  if(!(cost>0)){ errEl.textContent='Zadej nákupní cenu za kus'; return; }
+  if(!bValidDate(buyDay) || buyDay>bToday()){ errEl.textContent='Zkontroluj datum nákupu'; return; }
   if(isNaN(price) || price<=0){ errEl.textContent='Zadej platnou cenu'; return; }
   if(isNaN(yieldPct) || yieldPct<0){ errEl.textContent='Zadej roční výnos v %'; return; }
   portfolio.tickers.push(ticker);
   portfolio.sectors[ticker]=sector;
-  portfolio.qty[ticker]=shares;
+  portfolio.lots[ticker]=[{id:lotId(), k:'buy', d:buyDay, q:lotNum(shares), p:cost}]; applyLots(ticker);
   portfolio.fallback[ticker]=price;
   prices[ticker]=price;
   const dps=price*(yieldPct/100);
@@ -3972,81 +3904,146 @@ function renderHistTable(){
 
   renderDividendChart(filtered.slice().reverse());
 }
-// ── Nákupní cena — vážený průměr ─────────────────────────────
-function sellShares(t){
-  const inputQty   = document.getElementById('sell-qty-'+t);
-  const inputPrice = document.getElementById('sell-price-'+t);
-  if(!inputQty) return;
-
-  const sellQty   = parseInt(inputQty.value);
-  const sellPrice = parseFloat(inputPrice?.value) || null;
-
-  if(!sellQty || sellQty <= 0){ toast('⚠️ Zadej počet kusů k prodeji'); return; }
-
-  const currentQty = portfolio.qty[t] || 0;
-  if(sellQty > currentQty){ toast(`⚠️ Nemáš tolik kusů (máš ${currentQty})`); return; }
-
-  const newQty = currentQty - sellQty;
-
-  // Ziskovost prodeje
-  if(sellPrice && portfolio.avgCost[t]){
-    const plPerShare = sellPrice - portfolio.avgCost[t];
-    const totalPl = plPerShare * sellQty;
-    toast(`📉 ${t}: prodáno ${sellQty} ks @ $${sellPrice.toFixed(2)} | P/L: ${totalPl>=0?'+':''}$${totalPl.toFixed(0)}`);
-  } else {
-    toast(`📉 ${t}: prodáno ${sellQty} ks → zbývá ${newQty} ks`);
+// ═══════════════════════════════════════════════════════════════
+// NÁKUPY A PRODEJE — portfolio.lots[t] = [{id, k:'init'|'buy'|'sell'|'adj', d:'YYYY-MM-DD'|'', q, p|null}]
+// Počet kusů, průměrná cena i costQty se z nich vždy dopočítají.
+// ═══════════════════════════════════════════════════════════════
+function lotNum(x){ return Math.round(x * 1e6) / 1e6; }
+function lotId(){ return 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function fmtQty(q){ return Number(q || 0).toLocaleString('cs-CZ', {maximumFractionDigits:4}); }
+function sortLots(l){ return l.map((x, i) => [x, i]).sort((a, b) => (a[0].d || '') < (b[0].d || '') ? -1 : (a[0].d || '') > (b[0].d || '') ? 1 : a[1] - b[1]).map(x => x[0]); }
+// Prodej nemění průměrnou cenu zbylých kusů; zisk z prodeje se počítá proti průměru v té chvíli
+function calcLots(list){
+  let qty = 0, cq = 0, cost = 0, real = 0, bad = null;
+  for(const l of sortLots(list || [])){
+    if(l.k === 'sell'){
+      if(l.q > qty + 1e-6) bad = bad || l;
+      if(l.p > 0 && cq > 0) real += (l.p - cost / cq) * Math.min(l.q, cq);
+      const take = Math.min(l.q, cq);
+      if(cq > 0) cost -= cost / cq * take;
+      cq -= take; qty -= l.q;
+    } else {
+      qty += l.q;
+      if(l.p > 0 && l.q > 0){ cq += l.q; cost += l.q * l.p; }
+    }
   }
-
-  if(newQty === 0){
-    removeTicker(t);
-  } else {
-    portfolio.qty[t] = newQty;
-    // Aktualizuj costQty (počet ks v průměru)
-    if(portfolio.costQty[t]) portfolio.costQty[t] = Math.max(0, portfolio.costQty[t] - sellQty);
-    render();
-    ghScheduleSave();
+  return {qty:lotNum(Math.max(0, qty)), cq:lotNum(cq), avg:cq > 1e-6 ? cost / cq : null, real, bad};
+}
+function cleanLots(src){
+  const out = {};
+  for(const [t, l] of Object.entries(src || {})){
+    if(!Array.isArray(l)) continue;
+    out[t] = l.filter(x => x && ['init','buy','sell','adj'].includes(x.k) && isFinite(x.q)).map(x => ({
+      id:/^[a-z0-9]{3,30}$/i.test(x.id || '') ? x.id : lotId(), k:x.k, d:/^\d{4}-\d\d-\d\d$/.test(x.d || '') ? x.d : '', q:lotNum(+x.q), p:+x.p > 0 ? +x.p : null}));
+  }
+  return out;
+}
+function applyLots(t){
+  const c = calcLots(portfolio.lots[t]);
+  portfolio.qty[t] = c.qty;
+  if(c.avg != null){ portfolio.avgCost[t] = c.avg; portfolio.costQty[t] = c.cq; }
+  else { delete portfolio.avgCost[t]; delete portfolio.costQty[t]; }
+}
+// Doplní seznam ke starším datům a srovná ho, když kusy změnila starší verze aplikace
+function reconcileLots(){
+  if(!portfolio.lots) portfolio.lots = {};
+  if(!portfolio.avgCost) portfolio.avgCost = {};
+  if(!portfolio.costQty) portfolio.costQty = {};
+  Object.keys(portfolio.lots).forEach(t => { if(!portfolio.tickers.includes(t)) delete portfolio.lots[t]; });
+  for(const t of portfolio.tickers){
+    const qty = lotNum(+portfolio.qty[t] || 0), avg = +portfolio.avgCost[t] || 0, cq = lotNum(+portfolio.costQty[t] || 0);
+    if(!portfolio.lots[t] || !portfolio.lots[t].length){
+      if(!(qty > 0)) continue;
+      const known = avg > 0 ? Math.min(cq || qty, qty) : 0;
+      portfolio.lots[t] = [];
+      if(known > 0) portfolio.lots[t].push({id:lotId(), k:'init', d:'', q:known, p:avg});
+      if(qty - known > 1e-6) portfolio.lots[t].push({id:lotId(), k:'init', d:'', q:lotNum(qty - known), p:null});
+    } else {
+      const c = calcLots(portfolio.lots[t]), dq = lotNum(qty - c.qty);
+      if(Math.abs(dq) > 1e-6){
+        const p = dq > 0 && avg > 0 && Math.abs(cq - c.cq - dq) < 1e-6 ? (avg * cq - (c.avg || 0) * c.cq) / dq : null;
+        if(dq > 0) portfolio.lots[t].push({id:lotId(), k:'adj', d:bToday(), q:dq, p:p > 0 ? +p.toFixed(4) : null});
+        else portfolio.lots[t].push({id:lotId(), k:'sell', d:bToday(), q:-dq, p:null});
+      }
+    }
+    applyLots(t);
   }
 }
-
-function addPurchasePrice(t){
-  const inputPrice = document.getElementById('cost-input-'+t);
-  const inputQty   = document.getElementById('cost-qty-'+t);
-  if(!inputPrice || !inputQty) return;
-
-  const newPrice = parseFloat(inputPrice.value);
-  const newQty   = parseInt(inputQty.value);
-
-  if(!newPrice || newPrice <= 0){ toast('⚠️ Zadej cenu za kus'); return; }
-  if(!newQty   || newQty   <= 0){ toast('⚠️ Zadej počet kusů'); return; }
-
-  const prevAvg = portfolio.avgCost[t]  || 0;
-  const prevQty = portfolio.costQty[t]  || 0;
-
-  // Vážený průměr nákupní ceny
-  const newTotalQty = prevQty + newQty;
-  const newAvg = (prevAvg * prevQty + newPrice * newQty) / newTotalQty;
-
-  portfolio.avgCost[t]  = newAvg;
-  portfolio.costQty[t]  = newTotalQty;
-
-  // Přičti nakoupené kusy k celkovému počtu
-  portfolio.qty[t] = (portfolio.qty[t] || 0) + newQty;
-
-  inputPrice.value = '';
-  inputQty.value   = '';
-
-  render();
-  ghScheduleSave();
-  toast(`✅ ${t}: +${newQty} ks @ $${newPrice.toFixed(2)} → průměr $${newAvg.toFixed(2)}`);
+function commitLots(t, lots){
+  portfolio.lots[t] = lots; applyLots(t);
+  render(); ghScheduleSave();
 }
+function addLot(t, lot){ commitLots(t, [...(portfolio.lots[t] || []), {id:lotId(), ...lot}]); }
 
-function clearPurchasePrice(t){
-  delete portfolio.avgCost[t];
-  delete portfolio.costQty[t];
-  render();
-  ghScheduleSave();
-  toast(`🗑 Nákupní cena ${t} smazána`);
+// ── Okno Nákupy a prodeje ──
+let lotTicker = null, lotEdit = null;
+function openLots(t){
+  lotTicker = t; lotEdit = null;
+  document.getElementById('lotTitle').textContent = 'Nákupy a prodeje: ' + t;
+  resetLotForm(); renderLots();
+  document.getElementById('lotOverlay').classList.add('open');
+  document.querySelector('#lotOverlay .modal').scrollTop = 0;
 }
+function closeLots(){ document.getElementById('lotOverlay').classList.remove('open'); }
+function resetLotForm(){
+  lotEdit = null;
+  const f = document.getElementById('lotForm'); f.reset(); f.elements.d.value = bToday();
+  f.elements.k.disabled = false;
+  document.getElementById('lotErr').textContent = '';
+  document.getElementById('lotSave').textContent = 'Přidat'; document.getElementById('lotCancel').style.display = 'none';
+}
+function renderLots(){
+  const t = lotTicker, l = sortLots(portfolio.lots[t] || []), c = calcLots(l), price = getPrice(t);
+  const N = {init:'Původní stav', buy:'Nákup', sell:'Prodej', adj:'Úprava počtu'};
+  const pl = c.avg != null ? (price - c.avg) * c.qty : null;
+  document.getElementById('lotSum').innerHTML = `<div class="b-inc"><span>Celkem</span><b>${fmtQty(c.qty)} ks</b></div><div class="b-inc"><span>Průměrná nákupní cena</span><b>${fmtUSD(c.avg)}</b></div>`
+    + (pl != null ? `<div class="b-inc"><span>Zisk / ztráta teď</span><b>${pl >= 0 ? '+' : ''}${fmtUSD(pl)}</b></div>` : '')
+    + (Math.abs(c.real) > 0.005 ? `<div class="b-inc"><span>Zisk / ztráta z prodejů</span><b>${c.real >= 0 ? '+' : ''}${fmtUSD(c.real)}</b></div>` : '')
+    + (c.cq < c.qty - 1e-6 ? `<div class="b-sub">U ${fmtQty(c.qty - c.cq)} ks chybí nákupní cena, průměr je jen ze zbytku.</div>` : '');
+  document.getElementById('lotList').innerHTML = l.slice().reverse().map(x => `<div class="b-pay"><span><b>${N[x.k]}</b><small>${x.d ? bDate(x.d) : 'bez data'}</small></span><b>${x.k === 'sell' ? '−' : ''}${fmtQty(x.q)} ks<small>${x.p ? 'po ' + fmtUSD(x.p) : 'bez ceny'}</small></b><button class="btn2" data-lot-edit="${x.id}">Upravit</button><button class="btn2" data-lot-del="${x.id}" aria-label="Smazat">✕</button></div>`).join('');
+}
+function trySetLots(t, lots){   // vrátí chybu, nebo null a uloží
+  const c = calcLots(lots);
+  if(c.bad) return `Prodej ${fmtQty(c.bad.q)} ks${c.bad.d ? ' ze dne ' + bDate(c.bad.d) : ''} je víc, než kolik jsi v tu chvíli měl.`;
+  if(!(c.qty > 0)){
+    if(!confirm(`${t}: nezbyl žádný kus. Odebrat titul z portfolia i s historií?`)) return 'Neuloženo.';
+    closeLots(); removeTicker(t); return null;
+  }
+  commitLots(t, lots); return null;
+}
+function saveLot(e){
+  e.preventDefault();
+  const f = e.target.elements, err = m => { document.getElementById('lotErr').textContent = m; };
+  const old = lotEdit && portfolio.lots[lotTicker].find(x => x.id === lotEdit);
+  const k = old && (old.k === 'init' || old.k === 'adj') ? old.k : f.k.value, q = bNum(f.q.value), p = bNum(f.p.value), d = f.d.value;
+  if(!(q > 0)) return err('Zadej počet kusů.');
+  if(p != null && !(p > 0)) return err('Zkontroluj cenu za kus.');
+  if(k === 'buy' && p == null) return err('Zadej cenu za kus.');
+  if((k === 'buy' || k === 'sell') && !bValidDate(d)) return err('Zadej datum.');
+  if(d && d > bToday()) return err('Datum je v budoucnosti.');
+  const lot = {id:old ? old.id : lotId(), k, d:d || '', q:lotNum(q), p:p ?? null}, cur = portfolio.lots[lotTicker] || [];
+  const msg = trySetLots(lotTicker, old ? cur.map(x => x.id === old.id ? lot : x) : [...cur, lot]);
+  if(msg) return err(msg);
+  if(portfolio.tickers.includes(lotTicker)){ resetLotForm(); renderLots(); toast('Uloženo'); }
+}
+document.getElementById('lotList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const cur = portfolio.lots[lotTicker] || [], x = cur.find(l => l.id === (b.dataset.lotEdit || b.dataset.lotDel)); if(!x) return;
+  if(b.dataset.lotDel){
+    if(!confirm(`Smazat záznam ${fmtQty(x.q)} ks?`)) return;
+    const msg = trySetLots(lotTicker, cur.filter(l => l !== x));
+    if(msg) document.getElementById('lotErr').textContent = msg;
+    else if(portfolio.tickers.includes(lotTicker)){ resetLotForm(); renderLots(); }
+    return;
+  }
+  lotEdit = x.id;
+  const f = document.getElementById('lotForm').elements, dec = v => v == null ? '' : String(v).replace('.', ',');
+  f.k.value = x.k === 'sell' ? 'sell' : 'buy'; f.k.disabled = x.k === 'init' || x.k === 'adj';
+  f.d.value = x.d; f.q.value = dec(x.q); f.p.value = dec(x.p);
+  document.getElementById('lotErr').textContent = '';
+  document.getElementById('lotSave').textContent = 'Uložit změnu'; document.getElementById('lotCancel').style.display = '';
+  document.getElementById('lotForm').scrollIntoView({block:'nearest', behavior:'smooth'});
+});
 
 function togglePcCard(id){
   const el = document.getElementById(id);
@@ -4177,6 +4174,7 @@ function ghSerialize(){
     fallback:      portfolio.fallback,
     avgCost:       portfolio.avgCost,
     costQty:       portfolio.costQty,
+    lots:          portfolio.lots,
     dividendData,
     dividendGrowth,
     fundamentals,
@@ -4229,6 +4227,8 @@ function ghApply(data){
   if(data.dpsCache)  localStorage.setItem(DPS_CACHE_KEY,  JSON.stringify(data.dpsCache));
   if(data.fundCache) localStorage.setItem(FUND_CACHE_KEY, JSON.stringify(data.fundCache));
   if(data.divHistory) mergeDividendHistory(data.divHistory);
+  if(data.lots) portfolio.lots = cleanLots(data.lots);
+  reconcileLots();
   applyRefData(data.refDataV);
   applyDivFeed();
   // Ulož i do localStorage aby přežil reload
