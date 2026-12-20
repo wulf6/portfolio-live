@@ -1254,7 +1254,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v15.0';
+const APP_VERSION = 'v15.1';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1715,10 +1715,10 @@ function transferCode(){
   if(dataPass()) o.dp = dataPass();
   return 'PF1.' + b64uEnc(JSON.stringify(o));
 }
-function loadScript(src){
+function loadScript(src, integrity){
   return new Promise((res, rej) => {
     if(document.querySelector(`script[src="${src}"]`)) return res();
-    const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej;
+    const s = document.createElement('script'); s.src = src; if(integrity){ s.integrity = integrity; s.crossOrigin = 'anonymous'; } s.onload = res; s.onerror = rej;
     document.head.appendChild(s);
   });
 }
@@ -1751,7 +1751,7 @@ function openImport(prefill){
   document.getElementById('imCode').value = prefill || '';
   document.getElementById('imPreview').innerHTML = '';
   document.getElementById('imApply').style.display = 'none';
-  document.getElementById('imScanBtn').style.display = ('BarcodeDetector' in window && navigator.mediaDevices) ? '' : 'none';
+  document.getElementById('imScanBtn').style.display = navigator.mediaDevices ? '' : 'none';
   _pendingImport = null;
   if(prefill) parseImport();
 }
@@ -1799,25 +1799,41 @@ function applyImport(){
   syncBonds();
   if(o.fk) fetchAll(true);
 }
+// Čtečka QR: vestavěná, a když chybí nebo selže, knihovna jsQR
+async function qrReader(){
+  const viaJsQR = async v => {
+    if(!window.jsQR) await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js', 'sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx');
+    const k = Math.min(1, 1000 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+    c.width = v.videoWidth * k; c.height = v.videoHeight * k;
+    if(!c.width || !c.height) return '';
+    const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(v, 0, 0, c.width, c.height);
+    const r = window.jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+    return r ? r.data : '';
+  };
+  let det = null;
+  try{ if((await BarcodeDetector.getSupportedFormats()).includes('qr_code')) det = new BarcodeDetector({formats:['qr_code']}); }catch(e){}
+  return async v => {
+    if(det){ try{ const r = await det.detect(v); return r.length ? r[0].rawValue : ''; }catch(e){ det = null; } }
+    return viaJsQR(v);
+  };
+}
 async function startScan(){
+  if(_scanStream) return;
   const v = document.getElementById('imVideo');
   try{
-    _scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    _scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1920}, height:{ideal:1080}}});
     v.srcObject = _scanStream; v.style.display = 'block'; await v.play();
-    const det = new BarcodeDetector({formats:['qr_code']});
+    const read = await qrReader();
     const loop = async () => {
       if(!_scanStream) return;
-      try{
-        const codes = await det.detect(v);
-        if(codes.length){
-          document.getElementById('imCode').value = codes[0].rawValue;
-          stopScan(); parseImport(); return;
-        }
-      }catch(e){}
+      let code = '';
+      try{ code = await read(v); }catch(e){ toast('Čtečku QR se nepodařilo načíst – vlož kód ručně'); stopScan(); return; }
+      if(!_scanStream) return;
+      if(code){ document.getElementById('imCode').value = code; stopScan(); parseImport(); return; }
       setTimeout(loop, 300);
     };
     loop();
-  }catch(e){ toast('Kamera není dostupná: ' + e.message); stopScan(); }
+  }catch(e){ toast(e.name === 'NotAllowedError' ? 'Kamera není povolená – povol ji, nebo vlož kód ručně' : 'Kamera není dostupná: ' + e.message); stopScan(); }
 }
 function stopScan(){
   if(_scanStream){ _scanStream.getTracks().forEach(t => t.stop()); _scanStream = null; }

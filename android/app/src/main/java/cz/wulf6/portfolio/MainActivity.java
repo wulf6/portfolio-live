@@ -1,12 +1,15 @@
 package cz.wulf6.portfolio;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -21,11 +24,12 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private static final String HOST = "wulf6.github.io", PATH = "/portfolio-live/";
     private static final String HOME = "https://" + HOST + PATH;
-    private static final int PICK = 1, SAVE = 2;
+    private static final int PICK = 1, SAVE = 2, CAMERA = 3;
 
     private WebView web;
     private ValueCallback<Uri[]> picker;
     private byte[] pending;
+    private PermissionRequest cameraAsk;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -37,6 +41,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Files(), "AndroidFiles");
 
         web.setWebViewClient(new WebViewClient() {
@@ -58,6 +63,18 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            // Kamera jen pro skenování QR a jen pro vlastní web
+            @Override public void onPermissionRequest(PermissionRequest r) {
+                boolean video = java.util.Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+                Uri o = r.getOrigin();
+                if (!video || !"https".equals(o.getScheme()) || !HOST.equals(o.getHost())) { r.deny(); return; }
+                if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) { grantCamera(r); return; }
+                if (cameraAsk != null) cameraAsk.deny();
+                cameraAsk = r;
+                requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA);
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest r) { if (cameraAsk == r) cameraAsk = null; }
+
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (picker != null) picker.onReceiveValue(null);
                 picker = cb;
@@ -78,6 +95,16 @@ public class MainActivity extends Activity {
         });
 
         if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+    }
+
+    private static void grantCamera(PermissionRequest r) { r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE}); }
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        super.onRequestPermissionsResult(code, names, results);
+        if (code != CAMERA || cameraAsk == null) return;
+        PermissionRequest r = cameraAsk;
+        cameraAsk = null;
+        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) grantCamera(r); else r.deny();
     }
 
     private static boolean isHome(Uri u) {
