@@ -681,6 +681,65 @@ td.stale small{display:block;font-size:.52rem;opacity:.85}
 @media(min-width:1024px){#toast{bottom:24px}}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ═══ v15 — DLUHOPISY ═══ */
+.bnav{grid-template-columns:repeat(6,1fr)}
+.bonds{scroll-margin-top:70px;display:flex;flex-direction:column;gap:10px;min-width:0;grid-column:1/-1}
+.b-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.b-kpis .kpi:first-child{grid-column:auto;padding:12px 14px;background:var(--card)}
+html.dark .b-kpis .kpi:first-child{background:var(--card)}
+.b-kpis .kpi .kpi-val,.b-kpis .kpi:first-child .kpi-val{font-size:min(1.25rem,5vw)}
+.b-cols{display:grid;gap:10px;align-items:start;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.b-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1024px){.b-cols{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+.b-stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.b-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.b-body{padding:12px 14px}
+.b-sync{font-size:.66rem;color:var(--muted);line-height:1.5;padding:10px 14px;border-bottom:1px solid var(--border)}
+.b-sync button{background:none;border:0;padding:0;color:var(--text);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.b-item{border-bottom:1px solid var(--border)}
+.b-item:last-child{border-bottom:0}
+.b-head{width:100%;text-align:left;background:none;border:0;color:var(--text);padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-family:var(--font-ui)}
+.b-head:hover{background:rgba(var(--blue-rgb),.05)}
+.b-name{font-size:.82rem;font-weight:700;overflow-wrap:anywhere}
+.b-num{font-size:.82rem;font-weight:700;text-align:right;white-space:nowrap}
+.b-sub{font-size:.66rem;color:var(--muted);line-height:1.45}
+.b-sub.r{text-align:right;white-space:nowrap}
+.b-off{opacity:.6}
+.b-detail{background:var(--card2);padding:12px 14px;border-top:1px solid var(--border)}
+.b-dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.b-dgrid .d-label,.b-dgrid .d-sub{font-size:.62rem}
+.b-dgrid .d-sub{color:var(--muted);line-height:1.4}
+.b-pay{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.72rem}
+.b-pay:last-child{border-bottom:0}
+.b-pay>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.b-pay small{display:block;color:var(--muted);font-size:.62rem}
+.b-pay b{white-space:nowrap}
+.b-bar{margin-bottom:11px;font-size:.7rem}
+.b-bar:last-child{margin-bottom:0}
+.b-bar>div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.b-bar>div:first-child span:first-child{overflow-wrap:anywhere;min-width:0}
+.b-bar>div:first-child span:last-child{white-space:nowrap;color:var(--muted)}
+.b-track{height:7px;border-radius:99px;background:var(--border);overflow:hidden}
+.b-track div{height:100%;border-radius:99px;background:var(--blue)}
+.b-note{font-size:.62rem;color:var(--muted);line-height:1.5;margin-top:10px}
+.b-empty{padding:26px 18px;text-align:center;font-size:.74rem;color:var(--muted);line-height:1.6}
+.b-empty .btn2{margin-top:12px}
+.bonds .cal-month-total{font-size:.7rem;white-space:nowrap}
+.bonds .cal-ticker-row{font-size:.6rem;gap:6px}
+.bonds .cal-ticker-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.bonds .cal-ticker-row span:last-child{white-space:nowrap}
+@media(max-width:479px){.bonds .cal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.b-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.b-form label{display:flex;flex-direction:column;gap:4px;font-size:.66rem;color:var(--muted);min-width:0;justify-content:flex-end}
+.b-form .w{grid-column:1/-1}
+.b-form input,.b-form select{width:100%;min-width:0;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem;font-family:var(--font-ui)}
+html.dark .b-form input{color-scheme:dark}
+.b-form h4{grid-column:1/-1;font-size:.72rem;margin-top:6px}
+.b-inc{display:flex;justify-content:space-between;gap:10px;font-size:.74rem;padding:6px 0}
+.b-inc.t{border-top:1px solid var(--border);margin-top:4px;padding-top:10px;font-weight:700;font-size:.9rem}
+.b-fx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.66rem;color:var(--muted);margin-top:8px}
+.b-fx input{width:84px;min-height:38px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
 </style>
 <script>try{var fs=parseFloat(localStorage.getItem('fontScale')||'1');if(fs&&fs!==1)document.documentElement.style.fontSize=(fs*100)+'%';}catch(e){}</script>
 </head>
@@ -780,6 +839,7 @@ td.stale small{display:block;font-size:.52rem;opacity:.85}
   <div class="tb-right">
     <button id="statusBadge" class="chip" onclick="fetchAll(true)">—</button>
     <button id="ghSyncBtn" class="chip" onclick="syncChipClick()" title="Synchronizace mezi zařízeními">☁️ Sync</button>
+    <button class="chip desk-only" onclick="document.getElementById('bondsSection').scrollIntoView({behavior:'smooth'})">Dluhopisy</button>
     <button class="chip chip-add desk-only" onclick="openModal()">+ Přidat titul</button>
     <button class="icon-btn" onclick="openSettings()" title="Nastavení" aria-label="Nastavení">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -866,6 +926,48 @@ td.stale small{display:block;font-size:.52rem;opacity:.85}
     <textarea id="imCode" rows="3" placeholder="PF1.…" oninput="parseImport()"></textarea>
     <div id="imPreview" class="muted-s"></div>
     <div class="row-btns"><button class="btn2 pri" id="imApply" style="display:none" onclick="applyImport()">Použít nastavení</button><button class="btn2" onclick="closeImport()">Zrušit</button></div>
+  </div>
+</div>
+
+<!-- Dluhopisy: formulář a import -->
+<div class="modal-overlay" id="bondOverlay" onclick="if(event.target===this)closeBondForm()">
+  <div class="modal sheet">
+    <div class="sheet-head"><h3 id="bfTitle">Přidat dluhopis</h3><button class="x" onclick="closeBondForm()" aria-label="Zavřít">✕</button></div>
+    <form class="b-form" id="bondForm" onsubmit="saveBondForm(event)" autocomplete="off" novalidate>
+      <label class="w">Název<input name="name" maxlength="80"></label>
+      <label>ISIN<input name="isin" maxlength="12" autocapitalize="characters"></label>
+      <label>Platforma<input name="platform" maxlength="40" list="bfPlat"><datalist id="bfPlat"><option value="Fio"></datalist></label>
+      <label class="w">Emitent nebo skupina<input name="issuer" maxlength="80" list="bfIssuers"><datalist id="bfIssuers"></datalist></label>
+      <h4>Nákup</h4>
+      <label>Nominál celkem (Kč)<input name="nominal" inputmode="decimal"></label>
+      <label>Datum nákupu<input name="buyDate" type="date"></label>
+      <label>Cena bez AÚV (%)<input name="buyPrice" inputmode="decimal" placeholder="100"></label>
+      <label>Zaplacený AÚV (Kč)<input name="aiv" inputmode="decimal" placeholder="odhad"></label>
+      <label>Poplatky (Kč)<input name="fee" inputmode="decimal" placeholder="0"></label>
+      <button type="button" class="btn2" style="min-height:44px;align-self:end" onclick="fillFioFee()">Spočítat podle Fio</button>
+      <h4>Podmínky</h4>
+      <label>Kupon (% ročně)<input name="coupon" inputmode="decimal"></label>
+      <label>Výplata kuponu<select name="freq"><option value="1">ročně</option><option value="2">pololetně</option><option value="4">čtvrtletně</option><option value="12">měsíčně</option><option value="0">při splatnosti</option></select></label>
+      <label>Datum emise (nepovinné)<input name="issueDate" type="date"></label>
+      <label>Splatnost<input name="maturity" type="date"></label>
+      <label>Předčasné splacení možné od<input name="callDate" type="date"></label>
+      <label>Cena při něm (%)<input name="callPrice" inputmode="decimal" placeholder="100"></label>
+      <h4>Aktuální stav</h4>
+      <label>Tržní cena bez AÚV (%)<input name="mktPrice" inputmode="decimal"></label>
+      <label>Prodáno / splaceno dřív dne<input name="endDate" type="date"></label>
+      <div class="w err-msg" id="bfErr" role="alert"></div>
+      <div class="w row-btns"><button class="btn2 pri" type="submit">Uložit</button><button class="btn2" type="button" onclick="closeBondForm()">Zrušit</button><button class="btn2" type="button" id="bfDel" style="color:var(--red);margin-left:auto" onclick="deleteBond()">Smazat</button></div>
+    </form>
+  </div>
+</div>
+<div class="modal-overlay" id="bondImOverlay" onclick="if(event.target===this)closeBondImport()">
+  <div class="modal sheet">
+    <div class="sheet-head"><h3>Import a záloha dluhopisů</h3><button class="x" onclick="closeBondImport()" aria-label="Zavřít">✕</button></div>
+    <label class="set-col">Soubor se zálohou (.json)<input type="file" id="bImFile" accept=".json,application/json" onchange="readBondFile(this)"></label>
+    <label class="set-col">nebo vlož jeho obsah<textarea id="bImText" rows="4" oninput="previewBondImport()"></textarea></label>
+    <div class="muted-s" id="bImInfo" role="status"></div>
+    <div class="row-btns"><button class="btn2 pri" id="bImGo" style="display:none" onclick="applyBondImport()">Importovat</button><button class="btn2" onclick="exportBonds()">Stáhnout zálohu</button></div>
+    <p class="b-note">Záloha není šifrovaná. Neukládej ji do veřejného repozitáře.</p>
   </div>
 </div>
 
@@ -1030,6 +1132,11 @@ td.stale small{display:block;font-size:.52rem;opacity:.85}
       </div>
     </div>
 
+    <div class="card" data-tab-of="prehled" id="incomeCard">
+      <div class="card-header"><span class="card-title">Společný příjem (čistý)</span><span class="b-sub">měsíční průměr</span></div>
+      <div class="b-body" id="incomeBox"></div>
+    </div>
+
     <div class="card" data-tab-of="dividendy">
       <div class="card-header">
         <span class="card-title">Historie dividend</span>
@@ -1098,13 +1205,38 @@ td.stale small{display:block;font-size:.52rem;opacity:.85}
     </div>
 
   </div>
+  <!-- Dluhopisy -->
+  <section class="bonds" data-tab-of="dluhopisy" id="bondsSection" aria-label="Dluhopisy">
+    <div class="b-kpis" id="bKpis"></div>
+    <div class="b-cols">
+      <div class="b-stack">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Dluhopisy</span>
+            <div class="b-tools"><button class="btn2" onclick="openBondImport()">Import / záloha</button><button class="btn2 pri" onclick="openBondForm()">Přidat</button></div>
+          </div>
+          <div class="b-sync" id="bSync"></div>
+          <div id="bList"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Kuponový kalendář</span><span class="b-sub">čistě, 12 měsíců</span></div>
+          <div class="b-body" id="bCal"></div>
+        </div>
+      </div>
+      <div class="b-stack">
+        <div class="card"><div class="card-header"><span class="card-title">Výplaty kuponů</span></div><div class="b-body" id="bPays"></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">Splatnosti</span><span class="b-sub">nominál podle roku</span></div><div class="b-body" id="bMat"></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">Emitenti</span><span class="b-sub">podíl na nominálu</span></div><div class="b-body" id="bIss"></div></div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <div id="toast"></div>
 <nav class="bnav" aria-label="Sekce">
   <button data-tab="prehled" onclick="setTab('prehled')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Přehled</button>
   <button data-tab="pozice" onclick="setTab('pozice')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Pozice</button>
-  <button class="fab" onclick="openModal()" aria-label="Přidat titul">+</button>
+  <button data-tab="dluhopisy" onclick="setTab('dluhopisy')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9.5 16.5l5-6M10 11h.01M14 16h.01"/></svg>Dluhopisy</button>
+  <button class="fab" onclick="fabAdd()" aria-label="Přidat">+</button>
   <button data-tab="dividendy" onclick="setTab('dividendy')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Dividendy</button>
   <button data-tab="analyza" onclick="setTab('analyza')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analýza</button>
 </nav>
@@ -1122,7 +1254,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v14.3';
+const APP_VERSION = 'v15.0';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1664,6 +1796,7 @@ function applyImport(){
   toast('Nastavení načteno');
   updateApiKeyPill();
   if(ghConfigured()){ ghPull(true); startGhPolling(); } else loadPublicData(true);
+  syncBonds();
   if(o.fk) fetchAll(true);
 }
 async function startScan(){
@@ -1736,9 +1869,11 @@ async function saveKeys(){
   updateApiKeyPill();
   st.textContent = 'Uloženo v tomto zařízení.';
   if(fkChanged && fk) fetchAll(true);
+  if(dpChanged) setBondState('');
   if(dpChanged && dp){
     st.textContent = 'Uloženo, ověřuji heslo…';
     await applyDataPass();
+    await syncBonds();
     updateEncState();
     st.textContent = localStorage.getItem(REMOTE_ENC_LS) === '1' ? 'Uloženo. Data na GitHubu jsou zašifrovaná.' : 'Uloženo v tomto zařízení.';
   }
@@ -2138,6 +2273,7 @@ function updateDividendDisplay(){
   } else {
     document.getElementById('dividendHistory').innerHTML = '';
   }
+  renderIncome();
   renderDividendChart(history);
   renderHistTable();
 }
@@ -4358,6 +4494,400 @@ async function refreshDpsAll(force=false){
     toast(`📊 DPS aktualizováno: ${updated} změn`);
   }
 }
+
+// ═══════════════════════════════════════════════════════════════
+// v15 — DLUHOPISY (Kč). Ukládají se zvlášť od akcií, do repa jen šifrovaně.
+// ═══════════════════════════════════════════════════════════════
+const BONDS_LS = 'bonds_v1', BONDS_FILE = 'bonds.json', BOND_TAX = 0.15;
+const BOND_FREQ = {0:'při splatnosti', 1:'ročně', 2:'pololetně', 4:'čtvrtletně', 12:'měsíčně'};
+
+// ── Datumy (YYYY-MM-DD, počítá se v UTC, ať nevadí letní čas) ──
+const bD = s => new Date(s + 'T00:00:00Z');
+const bIso = d => d.toISOString().slice(0, 10);
+function bToday(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function bValidDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(bD(s)) && bIso(bD(s)) === s; }
+function bAddMonths(iso, n){
+  const [y, m, d] = iso.split('-').map(Number);
+  const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate();
+  return bIso(new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))));
+}
+const bYears = (a, b) => (bD(b) - bD(a)) / DAY_MS / 365;
+function bDays360(a, b){   // 30E/360 – obvyklá konvence českých korporátních dluhopisů
+  const [y1, m1, d1] = a.split('-').map(Number), [y2, m2, d2] = b.split('-').map(Number);
+  return (y2 - y1) * 360 + (m2 - m1) * 30 + Math.min(d2, 30) - Math.min(d1, 30);
+}
+const bDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d}. ${m}. ${y}`; };
+function bFmt(n, d, unit){ return n == null || !isFinite(n) ? '—' : Number(n).toLocaleString('cs-CZ', {minimumFractionDigits:d, maximumFractionDigits:d}) + '\u00a0' + unit; }
+const fmtKc = (n, d = 0) => bFmt(n, d, 'Kč'), fmtPc = (n, d = 2) => bFmt(n, d, '%');
+
+// ── Výpočty ──
+// Kuponová období [{from, date, gross}]; datumy se odvíjejí zpětně od splatnosti
+function bondPeriods(b){
+  const start = b.issueDate || b.buyDate;
+  if(!b.freq) return [{from:start, date:b.maturity, gross:b.nominal * b.coupon / 100 * bDays360(start, b.maturity) / 360}];
+  const step = 12 / b.freq, out = [];
+  for(let i = 0; i < 2000; i++){
+    const date = bAddMonths(b.maturity, -step * i), prev = bAddMonths(b.maturity, -step * (i + 1));
+    if(date <= start) break;
+    const short = b.issueDate && prev < b.issueDate;   // zkrácený první kupon
+    const from = short ? b.issueDate : prev;
+    out.unshift({from, date, gross: b.nominal * b.coupon / 100 * (short ? bDays360(from, date) / 360 : 1 / b.freq)});
+  }
+  return out;
+}
+// Kupony, které náleží držiteli
+function bondCoupons(b){ return bondPeriods(b).filter(p => p.date > b.buyDate && (!b.endDate || p.date <= b.endDate)); }
+function bondAccrued(b, iso){
+  if(iso >= b.maturity) return 0;
+  const p = bondPeriods(b).find(p => p.from <= iso && iso < p.date);
+  return p ? b.nominal * b.coupon / 100 * bDays360(p.from, iso) / 360 : 0;
+}
+function bondAiv(b){ return b.aiv != null ? b.aiv : bondAccrued(b, b.buyDate); }
+function bondCost(b){ return b.nominal * b.buyPrice / 100 + bondAiv(b) + (b.fee || 0); }
+function bondIrr(cost, flows){   // efektivní roční výnos v %
+  if(!(cost > 0) || !flows.length) return null;
+  const npv = r => flows.reduce((s, f) => s + f.cf / Math.pow(1 + r, f.t), -cost);
+  let lo = -0.99, hi = 10;
+  if(npv(lo) < 0 || npv(hi) > 0) return null;
+  for(let i = 0; i < 100; i++){ const m = (lo + hi) / 2; if(npv(m) > 0) lo = m; else hi = m; }
+  return (lo + hi) / 2 * 100;
+}
+// Výnos investice `cost` ode dne `from` do `end` (splatnost nebo předčasné splacení)
+function bondYield(b, from, cost, end, redeemPct, net){
+  if(end <= from) return null;
+  const k = net ? 1 - BOND_TAX : 1;
+  const flows = bondPeriods(b).filter(p => p.date > from && p.date <= end).map(p => ({t:bYears(from, p.date), cf:p.gross * k}));
+  flows.push({t:bYears(from, end), cf:b.nominal * redeemPct / 100 + bondAccrued(b, end) * k});
+  return bondIrr(cost, flows);
+}
+function bondStats(b, today = bToday()){
+  const cost = bondCost(b), active = b.maturity > today && !(b.endDate && b.endDate <= today);
+  const y = (from, c, end, pct) => ({gross:bondYield(b, from, c, end, pct, false), net:bondYield(b, from, c, end, pct, true)});
+  const s = {cost, active, buy:y(b.buyDate, cost, b.maturity, 100), accrued:bondAccrued(b, today)};
+  const hasCall = b.callDate && b.callDate < b.maturity, cp = b.callPrice || 100;
+  if(hasCall && b.callDate > b.buyDate) s.call = y(b.buyDate, cost, b.callDate, cp);
+  if(b.mktPrice && active && b.buyDate <= today){
+    const c = b.nominal * b.mktPrice / 100 + s.accrued;
+    s.mkt = y(today, c, b.maturity, 100);
+    if(hasCall && b.callDate > today) s.mktCall = y(today, c, b.callDate, cp);
+  }
+  s.value = b.nominal * (b.mktPrice || b.buyPrice) / 100 + s.accrued;
+  return s;
+}
+function bondIncome(list, from, to){   // čisté kupony s datem v (from, to]
+  return (1 - BOND_TAX) * list.reduce((s, b) => s + bondCoupons(b).filter(p => p.date > from && p.date <= to).reduce((a, p) => a + p.gross, 0), 0);
+}
+
+// ── Úložiště ──
+let bondsAll = [], bondOpen = null, bondEditId = null, _bondImport = null;
+const bonds = () => bondsAll.filter(b => !b.deleted);
+function bNum(v){
+  if(v == null || v === '') return null;
+  return typeof v === 'number' ? v : Number(String(v).replace(/\s/g, '').replace(/(Kč|%)$/i, '').replace(',', '.'));
+}
+// Ověří a očistí záznam z formuláře, importu i synchronizace; při chybě vyhodí srozumitelnou hlášku
+function cleanBond(r){
+  const id = /^[a-z0-9-]{4,40}$/i.test(r.id || '') ? r.id : 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const updated = Number(r.updated) || 0;
+  if(r.deleted) return {id, deleted:true, updated};
+  const b = {id, updated}, txt = (k, n) => { const v = String(r[k] ?? '').trim().slice(0, n); if(v) b[k] = v; };
+  txt('name', 80); txt('isin', 12); txt('issuer', 80); txt('platform', 40);
+  if(b.isin) b.isin = b.isin.toUpperCase();
+  const bad = m => { throw new Error((b.name ? b.name + ': ' : '') + m); };
+  if(!b.name) bad('Vyplň název.');
+  const num = (k, label, lo, hi, req) => {
+    const v = bNum(r[k]);
+    if(v == null){ if(req) bad('Vyplň pole ' + label + '.'); return; }
+    if(!isFinite(v) || v < lo || v > hi) bad('Zkontroluj pole ' + label + '.');
+    b[k] = v;
+  };
+  num('nominal', 'Nominál', 1, 1e10, true); num('buyPrice', 'Cena bez AÚV', 1, 300, true); num('aiv', 'Zaplacený AÚV', 0, 1e9); num('fee', 'Poplatky', 0, 1e8);
+  num('coupon', 'Kupon', 0, 100, true); num('callPrice', 'Cena při předčasném splacení', 1, 300); num('mktPrice', 'Tržní cena', 0.01, 300);
+  b.freq = Number(r.freq ?? 1); if(!(b.freq in BOND_FREQ)) bad('Neznámá frekvence výplat.');
+  const date = (k, label, req) => { const v = r[k]; if(!v){ if(req) bad('Vyplň pole ' + label + '.'); return; } if(!bValidDate(v) || v < '1990' || v > '2150') bad('Zkontroluj pole ' + label + '.'); b[k] = v; };
+  date('buyDate', 'Datum nákupu', true); date('maturity', 'Splatnost', true); date('issueDate', 'Datum emise'); date('callDate', 'Předčasné splacení'); date('endDate', 'Prodáno / splaceno'); date('mktDate', 'Datum tržní ceny');
+  if(b.buyDate >= b.maturity) bad('Splatnost musí být po nákupu.');
+  if(b.issueDate && b.issueDate >= b.maturity) bad('Emise musí být před splatností.');
+  if(b.endDate && b.endDate < b.buyDate) bad('Prodej nemůže být před nákupem.');
+  b.paid = Array.isArray(r.paid) ? [...new Set(r.paid.filter(bValidDate))].sort() : [];
+  return b;
+}
+function loadBonds(){
+  let raw = [];
+  try{ raw = JSON.parse(localStorage.getItem(BONDS_LS) || '[]'); }catch(e){}
+  bondsAll = raw.flatMap(r => { try{ return [cleanBond(r)]; }catch(e){ console.error('Přeskočen neplatný dluhopis', e); return []; } });
+}
+function storeBonds(){
+  try{ localStorage.setItem(BONDS_LS, JSON.stringify(bondsAll)); }
+  catch(e){ toast('❌ Dluhopisy se nepodařilo uložit: ' + e.message); }
+}
+function putBond(b){
+  b.updated = Date.now();
+  const i = bondsAll.findIndex(x => x.id === b.id);
+  if(i < 0) bondsAll.push(b); else bondsAll[i] = b;
+  bondsChanged();
+}
+function bondsChanged(){ storeBonds(); renderBonds(); scheduleBondSync(); }
+// Sloučení dvou zařízení: u každého dluhopisu vyhrává novější úprava, smazání se přenáší také
+function mergeBonds(a, b){
+  const m = new Map();
+  [...a, ...b].forEach(x => { const o = m.get(x.id); if(!o || x.updated > o.updated) m.set(x.id, x); });
+  return [...m.values()].sort((x, y) => x.id < y.id ? -1 : 1);
+}
+const bondCanon = l => JSON.stringify(mergeBonds(l, []).map(b => [b.id, b.updated]));
+
+// ── Synchronizace (vlastní soubor, výhradně šifrovaně) ──
+let _bondTimer = null, _bondBusy = null, _bondAgain = false, _bondState = '';
+async function bondDecrypt(raw){   // ne decodeRemote – ten si značí stav šifrování data.json
+  if(!raw || !raw._enc) throw new Error('soubor bonds.json není zašifrovaný');
+  let txt;
+  try{
+    const key = await deriveDataKey(dataPass(), raw.salt, raw._iter || ENC_ITER);
+    txt = new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64d(raw.iv)}, key, b64d(raw.ct)));
+  }catch(e){ throw lockedErr('bad'); }
+  return JSON.parse(txt).bonds.map(cleanBond);
+}
+function takeRemoteBonds(remote){
+  const merged = mergeBonds(bondsAll, remote);
+  if(bondCanon(merged) !== bondCanon(bondsAll)){ bondsAll = merged; storeBonds(); renderBonds(); }
+}
+function scheduleBondSync(){ clearTimeout(_bondTimer); _bondTimer = setTimeout(syncBonds, 2500); setBondState(''); }
+function syncBonds(){
+  if(_bondBusy){ _bondAgain = true; return _bondBusy; }
+  _bondBusy = _syncBonds().then(s => setBondState(s), e => setBondState(e.message)).finally(() => {
+    _bondBusy = null;
+    if(_bondAgain){ _bondAgain = false; scheduleBondSync(); }
+  });
+  return _bondBusy;
+}
+async function _syncBonds(){
+  if(!dataPass()) return '';
+  if(!ghConfigured()){
+    const r = await fetch('./' + BONDS_FILE + '?t=' + Date.now(), {cache:'no-store'});
+    if(r.ok) takeRemoteBonds(await bondDecrypt(await r.json()));
+    return '';
+  }
+  const c = ghConfig(), url = `https://api.github.com/repos/${c.user}/${c.repo}/contents/${BONDS_FILE}`;
+  for(let i = 0; i < 4; i++){
+    const r = await fetch(url + '?t=' + Date.now(), {headers:ghHeaders(c)});
+    let sha, remote = [];
+    if(r.ok){
+      const d = await r.json(); sha = d.sha;
+      remote = await bondDecrypt(JSON.parse(atob(d.content.replace(/\n/g, ''))));
+      takeRemoteBonds(remote);
+    } else if(r.status !== 404) throw new Error('GitHub vrátil chybu ' + r.status);
+    if(bondCanon(bondsAll) === bondCanon(remote)) return 'ok';
+    const sent = bondCanon(bondsAll);
+    const enc = await encryptData({_savedAt:new Date().toISOString(), bonds:bondsAll}, dataPass());
+    const p = await fetch(url, {method:'PUT', headers:ghHeaders(c), body:JSON.stringify({message:'portfolio sync ' + new Date().toISOString().slice(0, 16), content:btoa(JSON.stringify(enc)), ...(sha ? {sha} : {})})});
+    if(p.ok) return sent === bondCanon(bondsAll) ? 'ok' : '';
+    if(p.status !== 409 && p.status !== 422) throw new Error('GitHub vrátil chybu ' + p.status);
+    await sleep(1200 * (i + 1));   // souběh s jiným zápisem – načti znovu a slouč
+  }
+  throw new Error('GitHub je zaneprázdněný, zkusím to za chvíli');
+}
+function setBondState(s){
+  _bondState = s;
+  const el = document.getElementById('bSync'); if(!el) return;
+  el.innerHTML = !dataPass()
+    ? 'Uloženo jen v tomto zařízení. Synchronizují se pouze šifrovaně: <button onclick="openSettings(\'keys\')">nastavit heslo k datům</button>'
+    : s && s !== 'ok' ? '⚠️ Nesynchronizováno: ' + escHtml(s)
+    : !ghConfigured() ? 'Změny zůstávají v tomto zařízení. <button onclick="openWizard()">Zapnout synchronizaci</button>'
+    : s === 'ok' ? '🔒 Synchronizováno, zašifrováno' : '🔒 Čeká na synchronizaci…';
+}
+
+// ── Kurz USD/CZK (denní, frankfurter.dev, nebo ruční) ──
+const FX_LS = 'fxUsdCzk';
+function fx(){ try{ return JSON.parse(localStorage.getItem(FX_LS) || '{}'); }catch(e){ return {}; } }
+async function refreshFx(){
+  const f = fx();
+  if(f.manual || (f.rate && Date.now() - f.ts < DAY_MS / 2)) return;
+  try{
+    const d = await (await fetch('https://api.frankfurter.dev/v2/rate/usd/czk')).json();
+    if(d.rate > 5 && d.rate < 100){ localStorage.setItem(FX_LS, JSON.stringify({rate:d.rate, date:d.date, ts:Date.now()})); renderIncome(); }
+  }catch(e){}
+}
+function setFxManual(v){
+  const n = bNum(v);
+  if(n > 5 && n < 100) localStorage.setItem(FX_LS, JSON.stringify({rate:n, manual:true, ts:Date.now()}));
+  else toast('Zkontroluj kurz USD/CZK');
+  renderIncome();
+}
+function setFxAuto(){ localStorage.removeItem(FX_LS); renderIncome(); refreshFx(); }
+function renderIncome(){
+  const box = document.getElementById('incomeBox'); if(!box) return;
+  const t = bToday(), f = fx();
+  const divUsd = calculateMonthlyDividends().reduce((a, b) => a + b, 0) * 0.85 / 12;
+  const cup = bondIncome(bonds(), t, bAddMonths(t, 12)) / 12;
+  const div = f.rate ? divUsd * f.rate : null;
+  box.innerHTML = `<div class="b-inc"><span>Dividendy <span class="b-sub">${fmtUSD(divUsd)}</span></span><span>${fmtKc(div)}</span></div>
+    <div class="b-inc"><span>Kupony na 12 měsíců dopředu</span><span>${fmtKc(cup)}</span></div>
+    <div class="b-inc t"><span>Celkem měsíčně</span><span>${div == null ? '—' : fmtKc(div + cup)}</span></div>
+    <div class="b-inc" style="padding-top:0"><span class="b-sub">Celkem za rok</span><span class="b-sub">${div == null ? '—' : fmtKc((div + cup) * 12)}</span></div>
+    <div class="b-fx"><label for="fxIn">Kurz USD/CZK</label><input id="fxIn" inputmode="decimal" value="${f.rate ? String(f.rate).replace('.', ',') : ''}" onchange="setFxManual(this.value)">${f.manual ? 'ručně <button class="btn2" onclick="setFxAuto()">Automaticky</button>' : bValidDate(f.date) ? 'z ' + bDate(f.date) : 'stahuje se, nebo ho zadej ručně'}</div>`;
+}
+
+// ── Vykreslení ──
+function bBars(rows, total){
+  const max = Math.max(...rows.map(r => r.v));
+  return rows.map(r => `<div class="b-bar"><div><span>${escHtml(r.k)}</span><span>${fmtKc(r.v)} · ${fmtPc(r.v / total * 100, 0)}</span></div><div class="b-track"><div style="width:${r.v / max * 100}%"></div></div></div>`).join('');
+}
+function bSum(list, key){ const m = new Map(); list.forEach(b => m.set(key(b), (m.get(key(b)) || 0) + b.nominal)); return [...m].map(([k, v]) => ({k, v})); }
+function bondDetail(b, s){
+  const it = (l, v, sub) => `<div class="d-item"><span class="d-label">${l}</span><span class="d-val">${v}</span>${sub ? `<span class="d-sub">${sub}</span>` : ''}</div>`;
+  const y = o => fmtPc(o.net), g = o => 'hrubý ' + fmtPc(o.gross);
+  const next = bondCoupons(b).find(p => p.date > bToday());
+  return `<div class="b-detail"><div class="b-dgrid">
+    ${it('Čistý výnos z nákupu', y(s.buy), g(s.buy))}
+    ${s.call ? it('Při předčasném splacení', y(s.call), g(s.call) + '<br>k ' + bDate(b.callDate) + ' za ' + fmtPc(b.callPrice || 100)) : ''}
+    ${s.mkt ? it('Čistý výnos z tržní ceny', y(s.mkt), g(s.mkt)) : ''}
+    ${s.mktCall ? it('Z tržní ceny do předč. splacení', y(s.mktCall), g(s.mktCall)) : ''}
+    ${it('Pořizovací cena', fmtKc(s.cost), 'AÚV ' + fmtKc(bondAiv(b)) + (b.aiv == null ? ' (odhad)' : '') + '<br>poplatky ' + fmtKc(b.fee || 0))}
+    ${it('Nákup', fmtPc(b.buyPrice), bDate(b.buyDate))}
+    ${it('Tržní cena', b.mktPrice ? fmtPc(b.mktPrice) : 'nezadána', b.mktDate ? 'zadáno ' + bDate(b.mktDate) : '')}
+    ${s.active ? it('AÚV dnes', fmtKc(s.accrued)) : ''}
+    ${next ? it('Příští kupon čistě', fmtKc(next.gross * (1 - BOND_TAX)), bDate(next.date)) : ''}
+    ${b.isin ? it('ISIN', escHtml(b.isin)) : ''}${b.platform ? it('Platforma', escHtml(b.platform)) : ''}
+    </div><div class="row-btns"><button class="btn2" data-b-edit="${b.id}">Upravit</button></div></div>`;
+}
+function renderBonds(){
+  const $ = id => document.getElementById(id);
+  const t = bToday(), list = bonds().map(b => ({b, s:bondStats(b, t)})).sort((x, y) => y.s.active - x.s.active || (x.b.maturity < y.b.maturity ? -1 : 1));
+  const act = list.filter(x => x.s.active), ab = act.map(x => x.b), nominal = ab.reduce((a, b) => a + b.nominal, 0);
+  const cost = act.reduce((a, x) => a + x.s.cost, 0), wy = act.filter(x => x.s.buy.net != null), wsum = wy.reduce((a, x) => a + x.s.cost, 0);
+  const avg = k => wsum ? wy.reduce((a, x) => a + x.s.buy[k] * x.s.cost, 0) / wsum : null;
+  const yr = bondIncome(ab, t, bAddMonths(t, 12)), noPrice = act.filter(x => !x.b.mktPrice).length;
+  const kpi = (l, v, sub) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${sub}</div></div>`;
+  $('bKpis').style.display = list.length ? '' : 'none';
+  $('bKpis').innerHTML = kpi('Nominál', fmtKc(nominal), 'pořízeno za ' + fmtKc(cost))
+    + kpi('Hodnota včetně AÚV', fmtKc(act.reduce((a, x) => a + x.s.value, 0)), noPrice ? `${noPrice}× podle nákupní ceny` : 'podle tržních cen')
+    + kpi('Čisté kupony / rok', fmtKc(yr), fmtKc(yr / 12) + ' měsíčně')
+    + kpi('Čistý výnos do splatnosti', fmtPc(avg('net')), 'hrubý ' + fmtPc(avg('gross')));
+  $('bList').innerHTML = list.length ? list.map(({b, s}) => `<div class="b-item${s.active ? '' : ' b-off'}"><button class="b-head" data-b-open="${b.id}" aria-expanded="${bondOpen === b.id}">
+      <span class="b-name">${escHtml(b.name)}</span><span class="b-num">${fmtKc(b.nominal)}</span>
+      <span class="b-sub">kupon ${fmtPc(b.coupon)} ${BOND_FREQ[b.freq]}<br>${s.active ? 'splatnost ' + bDate(b.maturity) : b.endDate && b.endDate <= t ? 'ukončeno ' + bDate(b.endDate) : 'splaceno ' + bDate(b.maturity)}</span>
+      <span class="b-sub r">čistý výnos<br>${fmtPc(s.buy.net)}</span></button>${bondOpen === b.id ? bondDetail(b, s) : ''}</div>`).join('')
+    : `<div class="b-empty">Zatím tu nic není. Přidej první dluhopis, nebo načti připravený soubor přes Import.<br><button class="btn2 pri" onclick="openBondForm()">Přidat dluhopis</button></div>`;
+
+  // Výplaty: nepotvrzené prošlé, nejbližší budoucí, poslední potvrzené
+  const pays = list.flatMap(({b}) => bondCoupons(b).map(p => ({b, date:p.date, net:p.gross * (1 - BOND_TAX), paid:b.paid.includes(p.date)}))).sort((x, y) => x.date < y.date ? -1 : 1);
+  const due = pays.filter(x => x.date <= t && !x.paid), next = pays.filter(x => x.date > t).slice(0, 5), done = pays.filter(x => x.paid);
+  const row = (x, btn) => `<div class="b-pay"><span>${escHtml(x.b.name)}<small>${bDate(x.date)}</small></span><b>${fmtKc(x.net)}</b>${btn ? `<button class="btn2" data-b-pay="${x.b.id}" data-d="${x.date}">${btn}</button>` : ''}</div>`;
+  const h = s => `<div class="set-sec" style="margin-top:10px">${s}</div>`;
+  $('bPays').innerHTML = (due.length ? h('Čekají na potvrzení') + due.map(x => row(x, 'Vyplaceno')).join('') + (due.length > 1 ? '<div class="row-btns"><button class="btn2" data-b-payall="1">Potvrdit všechny</button></div>' : '') : '')
+    + (next.length ? h('Nejbližší') + next.map(x => row(x)).join('') : '')
+    + (done.length ? h(`Vyplaceno celkem ${fmtKc(done.reduce((a, x) => a + x.net, 0))}`) + done.slice(-3).reverse().map(x => row(x, 'Vrátit')).join('') : '')
+    || '<div class="b-sub">Žádné kupony.</div>';
+
+  const MN = ['led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'];
+  $('bCal').innerHTML = '<div class="cal-grid">' + Array.from({length:12}, (_, i) => {
+    const k = bAddMonths(t.slice(0, 8) + '01', i).slice(0, 7), xs = pays.filter(x => x.date.startsWith(k));
+    return `<div class="cal-month${i ? '' : ' current-month'}"><div class="cal-month-header"><span>${MN[+k.slice(5) - 1]} ${k.slice(0, 4)}</span></div>${xs.length ? `<div class="cal-month-total">${fmtKc(xs.reduce((a, x) => a + x.net, 0))}</div><div class="cal-tickers">${xs.map(x => `<div class="cal-ticker-row"><span>${escHtml(x.b.name)}</span><span>${+x.date.slice(8)}. ${+x.date.slice(5, 7)}.</span></div>`).join('')}</div>` : '<div class="cal-empty">—</div>'}</div>`;
+  }).join('') + '</div><p class="b-note">Po 15% srážkové dani. Výnosy jsou efektivní roční včetně zadaných poplatků; případná daň z rozdílu mezi nákupní a splacenou cenou v nich není. AÚV se počítá konvencí 30E/360.</p>';
+  $('bMat').innerHTML = nominal ? bBars(bSum(ab, b => b.maturity.slice(0, 4)).sort((x, y) => x.k - y.k), nominal) : '<div class="b-sub">Žádné aktivní dluhopisy.</div>';
+  $('bIss').innerHTML = nominal ? bBars(bSum(ab, b => b.issuer || b.name).sort((x, y) => y.v - x.v), nominal) : '<div class="b-sub">Žádné aktivní dluhopisy.</div>';
+  setBondState(_bondState);
+  renderIncome();
+}
+document.getElementById('bondsSection').addEventListener('click', e => {
+  const el = e.target.closest('[data-b-open],[data-b-edit],[data-b-pay],[data-b-payall]'); if(!el) return;
+  const d = el.dataset;
+  if(d.bOpen){
+    bondOpen = bondOpen === d.bOpen ? null : d.bOpen; renderBonds();
+    document.querySelector(`[data-b-open="${d.bOpen}"]`)?.focus({preventScroll:true});
+  } else if(d.bEdit) openBondForm(d.bEdit);
+  else if(d.bPay){
+    const b = bondsAll.find(x => x.id === d.bPay);
+    putBond({...b, paid:b.paid.includes(d.d) ? b.paid.filter(x => x !== d.d) : [...b.paid, d.d].sort()});
+  } else {
+    const t = bToday(), now = Date.now();
+    bondsAll = bondsAll.map(b => {
+      if(b.deleted) return b;
+      const paid = [...new Set([...b.paid, ...bondCoupons(b).map(p => p.date).filter(x => x <= t)])].sort();
+      return paid.length === b.paid.length ? b : {...b, paid, updated:now};
+    });
+    bondsChanged();
+  }
+});
+
+// ── Formulář ──
+function openBondForm(id){
+  bondEditId = id || null;
+  const f = document.getElementById('bondForm'), b = bondsAll.find(x => x.id === id);
+  f.reset();
+  if(b) for(const el of f.elements) if(el.name && b[el.name] != null) el.value = String(b[el.name]).replace('.', typeof b[el.name] === 'number' ? ',' : '.');
+  document.getElementById('bfTitle').textContent = b ? 'Upravit dluhopis' : 'Přidat dluhopis';
+  document.getElementById('bfDel').style.display = b ? '' : 'none';
+  document.getElementById('bfErr').textContent = '';
+  document.getElementById('bfIssuers').innerHTML = [...new Set(bonds().map(x => x.issuer).filter(Boolean))].map(x => `<option value="${escHtml(x)}">`).join('');
+  document.getElementById('bondOverlay').classList.add('open');
+  document.querySelector('#bondOverlay .modal').scrollTop = 0;
+}
+function closeBondForm(){ document.getElementById('bondOverlay').classList.remove('open'); }
+function saveBondForm(e){
+  e.preventDefault();
+  const old = bondsAll.find(x => x.id === bondEditId), r = Object.fromEntries(new FormData(e.target));
+  try{
+    if(old) Object.assign(r, {id:old.id, paid:old.paid, mktDate:old.mktDate});
+    const b = cleanBond(r);
+    if(b.mktPrice == null) delete b.mktDate; else if(!old || old.mktPrice !== b.mktPrice) b.mktDate = bToday();
+    putBond(b); closeBondForm(); toast('Dluhopis uložen');
+  }catch(err){ document.getElementById('bfErr').textContent = err.message; }
+}
+function deleteBond(){
+  const b = bondsAll.find(x => x.id === bondEditId);
+  if(!b || !confirm(`Smazat ${b.name} včetně historie výplat? Pokud jsi ho prodal, stačí vyplnit datum prodeje.`)) return;
+  putBond({id:b.id, deleted:true}); closeBondForm();
+}
+function fillFioFee(){   // 0,35 % (min 40, max 1 190 Kč) + 185 Kč za vypořádání
+  const f = document.getElementById('bondForm').elements, v = bNum(f.nominal.value) * bNum(f.buyPrice.value) / 100;
+  if(!(v > 0)){ document.getElementById('bfErr').textContent = 'Nejdřív vyplň nominál a cenu.'; return; }
+  f.fee.value = String(Math.round((Math.min(1190, Math.max(40, v * 0.0035)) + 185) * 100) / 100).replace('.', ',');
+}
+
+// ── Import a záloha ──
+function openBondImport(){
+  document.getElementById('bImText').value = ''; document.getElementById('bImFile').value = ''; previewBondImport();
+  document.getElementById('bondImOverlay').classList.add('open');
+}
+function closeBondImport(){ document.getElementById('bondImOverlay').classList.remove('open'); }
+async function readBondFile(inp){ if(inp.files[0]){ document.getElementById('bImText').value = await inp.files[0].text(); previewBondImport(); } }
+function previewBondImport(){
+  const raw = document.getElementById('bImText').value.trim(), info = document.getElementById('bImInfo'), go = document.getElementById('bImGo');
+  _bondImport = null; go.style.display = 'none'; info.textContent = '';
+  if(!raw) return;
+  try{
+    let d; try{ d = JSON.parse(raw); }catch(e){ throw new Error('Soubor není platná záloha (JSON).'); }
+    const l = Array.isArray(d) ? d : d && d.bonds;
+    if(!Array.isArray(l) || !l.length) throw new Error('V souboru nejsou žádné dluhopisy.');
+    _bondImport = l.filter(x => x && !x.deleted).map(cleanBond);
+    const upd = _bondImport.filter(x => bonds().some(b => b.id === x.id)).length;
+    info.textContent = `Nové: ${_bondImport.length - upd}, přepíše se: ${upd}`;
+    go.style.display = '';
+  }catch(e){ info.textContent = e.message; }
+}
+function applyBondImport(){
+  if(!_bondImport) return;
+  const now = Date.now(), m = new Map([...bondsAll, ..._bondImport.map(b => ({...b, updated:now}))].map(b => [b.id, b]));
+  bondsAll = [...m.values()];
+  const n = _bondImport.length;
+  bondsChanged(); closeBondImport(); toast(`Importováno: ${n}`);
+}
+function exportBonds(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({v:1, bonds:bonds()}, null, 2)], {type:'application/json'}));
+  a.download = 'dluhopisy-' + bToday() + '.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function fabAdd(){ if(document.body.dataset.tab === 'dluhopisy') openBondForm(); else openModal(); }
+
+loadBonds();
+renderBonds();
+setTimeout(refreshFx, 1500);
+setTimeout(syncBonds, 2200);
+setInterval(() => { if(!document.hidden) syncBonds(); }, 60000);
+setInterval(refreshFx, DAY_MS / 4);
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ renderBonds(); refreshFx(); syncBonds(); } });
 
 // Načti cache okamžitě při startu (zobrazí poslední uložená data)
 loadLocalState();

@@ -1,4 +1,4 @@
-const CACHE = 'portfolio-v7';
+const CACHE = 'portfolio-v8';
 const SHELL = [
   './',
   './index.html',
@@ -30,7 +30,7 @@ self.addEventListener('fetch', e => {
   if(!url.startsWith('http')) return;
 
   // GitHub API a ceny — vždy network, nikdy necachuj
-  if(url.includes('api.github.com') || url.includes('finance.yahoo') ||
+  if(url.includes('api.github.com') || url.includes('frankfurter') || url.includes('finance.yahoo') ||
      url.includes('allorigins') || url.includes('finnhub') || url.includes('generativelanguage') || url.includes('api.github.com') ||
      url.includes('stooq') || url.includes('alphavantage')) return;
 
