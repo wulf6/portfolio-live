@@ -33,10 +33,14 @@ jobs:
           else
             cp "$BT/lib/apksigner.jar" out/
           fi
-      - name: Nepodepsané APK
+      - name: Uložit nepodepsané APK do větve apk-unsigned
         if: env.SIGNED != '1'
-        uses: actions/upload-artifact@v4
-        with: { name: unsigned, path: out/ }
+        run: |
+          cd out
+          git init -q -b apk-unsigned
+          git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Nepodepsané APK, build $BUILD_NO"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-unsigned
       - name: Vydat podepsané APK
         if: env.SIGNED == '1'
         uses: softprops/action-gh-release@v2
