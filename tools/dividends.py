@@ -14,9 +14,9 @@ KEEP_DAYS = 400
 
 
 def fetch(ticker):
-    err = None
+    err = None   # denní krok: při měsíčním Yahoo sloučí výplaty v jednom měsíci a základ zmizí
     for i in range(6):
-        url = f'https://query{i % 2 + 1}.finance.yahoo.com/v8/finance/chart/{ticker}?range=2y&interval=1mo&events=div%2Csplits'
+        url = f'https://query{i % 2 + 1}.finance.yahoo.com/v8/finance/chart/{ticker}?range=2y&interval=1d&events=div%2Csplits'
         try:
             rq = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
             with urllib.request.urlopen(rq, timeout=30) as r:
