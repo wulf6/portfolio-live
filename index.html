@@ -764,6 +764,11 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
   html.tablet .side-stack{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start}
   html.tablet .side-stack .card{grid-column:auto!important}
 }
+.nb-bud{display:flex;align-items:center;gap:6px;font-size:.66rem;color:var(--muted)}
+.nb-bud input{width:76px;min-height:38px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
+.nb-link{background:none;border:0;padding:0;color:var(--text);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.nb-why{font-size:.66rem;color:var(--muted);line-height:1.6;margin-top:10px}.nb-why summary{cursor:pointer;padding:6px 0;font-weight:600;color:var(--text)}.nb-why b{color:var(--text)}
+.b-pay>b{text-align:right}
 </style>
 <script>try{var fs=parseFloat(localStorage.getItem('fontScale')||'1');if(fs&&fs!==1)document.documentElement.style.fontSize=(fs*100)+'%';}catch(e){}</script>
 </head>
@@ -822,9 +827,9 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 <!-- AUTO BUY MODAL -->
 <div class="modal-overlay" id="autoBuyOverlay">
   <div class="modal" style="width:420px;max-width:96vw">
-    <h3>🤖 AUTO BUY — vyber titul</h3>
+    <h3>Zapsat nákup</h3>
     <div style="font-size:.65rem;color:var(--muted);font-family:var(--font-mono);margin-bottom:12px">
-      Tituly seřazeny dle skóre · klikni pro výběr
+      Jen zápis do portfolia, nic se nekupuje. Nahoře jsou tituly, které projdou pravidly.
     </div>
     <div id="autoBuyList" style="display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto;padding-right:4px"></div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
@@ -835,23 +840,19 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
     <div class="err-msg" id="abErr"></div>
     <div class="modal-btns" style="margin-top:12px">
       <button class="btn-cancel" onclick="closeAutoBuy()">Zrušit</button>
-      <button class="btn-confirm" id="abConfirmBtn" onclick="confirmAutoBuy()">✅ Nakoupit</button>
+      <button class="btn-confirm" id="abConfirmBtn" onclick="confirmAutoBuy()">Zapsat</button>
     </div>
   </div>
 </div>
 <!-- CO JSI KOUPIL MODAL -->
 <div class="modal-overlay" id="purchaseOverlay">
   <div class="modal" style="width:380px;max-width:96vw">
-    <h3>🛒 Nakoupeno!</h3>
+    <h3>Nákup zapsán</h3>
     <div style="text-align:center;padding:10px 0 16px">
       <div style="font-size:2rem;font-weight:700;font-family:var(--font-mono);color:var(--green)" id="purch-ticker">—</div>
       <div style="font-size:.75rem;font-family:var(--font-mono);color:var(--muted);margin-top:2px" id="purch-sector">—</div>
     </div>
     <div style="background:var(--bg);border-radius:10px;padding:12px 16px;font-family:var(--font-mono);font-size:.72rem;display:grid;grid-template-columns:1fr 1fr;gap:8px" id="purch-details"></div>
-    <div style="margin-top:14px;padding:10px 14px;background:rgba(var(--green-rgb),.06);border:1px solid rgba(var(--green-rgb),.2);border-radius:10px;font-family:var(--font-mono);font-size:.65rem">
-      <div style="color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em">TOP 3 po nákupu</div>
-      <div id="purch-top3"></div>
-    </div>
     <div class="modal-btns" style="margin-top:16px">
       <button class="btn-confirm" onclick="closePurchase()">✅ Zavřít</button>
     </div>
@@ -1136,9 +1137,9 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
     </div>
     <div class="buy-row">
       <span style="font-size:.65rem;">Rozpočet</span>
-      <input class="buy-input" id="budgetInput" type="number" value="1000" min="50" step="50">
+      <input class="buy-input" id="budgetInput" type="number" value="200" min="1" step="50" onchange="setBuyBudget(this.value)">
       <span style="font-size:.65rem;">USD</span>
-      <button class="btn-green" onclick="autopilot()">Auto Buy</button>
+      <button class="btn-green" onclick="autopilot()">Zapsat nákup</button>
     </div>
   </div>
 
@@ -1184,9 +1185,9 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
       <div id="divCalendar" style="padding:10px 12px 14px"></div>
     </div>
 
-    <div class="card" data-tab-of="prehled">
-      <div class="card-header"><span class="card-title">Autopilot – TOP 3</span></div>
-      <div class="autopilot-result" id="apResult"><span style="color:var(--muted)">Stiskni Auto Buy →</span></div>
+    <div class="card" data-tab-of="prehled analyza">
+      <div class="card-header"><span class="card-title">Další nákup</span><label class="nb-bud">Rozpočet <input id="nbBudget" type="number" inputmode="decimal" min="1" step="50" onchange="setBuyBudget(this.value)"> $</label></div>
+      <div class="b-body" id="nextBuy"></div>
     </div>
 
     <div class="card" data-tab-of="prehled analyza">
@@ -1277,7 +1278,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v15.6';
+const APP_VERSION = 'v15.7';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -2974,7 +2975,7 @@ function render(){
   renderSectorPie();
   renderRebalance();
   renderDividendCalendar();
-  setTimeout(renderAutopilotTop3, 50);
+  setTimeout(renderNextBuy, 50);
 }
 
 function changeQty(ticker, delta){
@@ -3008,8 +3009,11 @@ function removeTicker(ticker){
 
 let abSelectedTicker = null;
 
+// Signál, který bere v úvahu i cílovou váhu typu; bez živé ceny žádný není
+function nbSignal(t, sObj){ return isFresh(t) ? getSignal(sObj.score, sObj.trap, getSectorDiff(t), getFVValuation(t)) : ['čeká na cenu', 'sig-hold']; }
 function autopilot(){
-  const budget = parseFloat(document.getElementById('budgetInput').value) || 1000;
+  const budget = buyBudget();
+  const nbOk = new Set(nextBuy(budget).picks.map(x => x.t));
   document.getElementById('abBudget').value = budget;
   abSelectedTicker = null;
   document.getElementById('abErr').textContent = '';
@@ -3020,14 +3024,14 @@ function autopilot(){
   const { vals, total } = calcSectorValues();
   const ranked = portfolio.tickers.map(t => {
     const sObj = calculateScore(t);
-    const [sig, sigC] = getSignal(sObj.score, sObj.trap, undefined, getFVValuation(t));
+    const [sig, sigC] = nbSignal(t, sObj);
     const sector = portfolio.sectors[t] || 'Other';
     const sectorCfg = TARGET_WEIGHTS[sector];
     const actualPct = total > 0 ? ((vals[sector]||0) / total * 100) : 0;
     const targetPct = sectorCfg ? sectorCfg.target : 0;
     const diff = targetPct - actualPct;
     return { t, sObj, sig, sigC, sector, diff, price: getPrice(t) };
-  }).sort((a, b) => b.sObj.score - a.sObj.score);
+  }).sort((a, b) => nbOk.has(b.t) - nbOk.has(a.t) || b.sObj.score - a.sObj.score);
 
   const listEl = document.getElementById('autoBuyList');
   listEl.innerHTML = ranked.map(r => {
@@ -3083,12 +3087,19 @@ function confirmAutoBuy(){
   if(qty <= 0){ document.getElementById('abErr').textContent = 'Rozpočet nestačí na 1 ks'; return; }
   const t = abSelectedTicker;
   const sObj = calculateScore(t);
-  const [sig, sigC] = getSignal(sObj.score, sObj.trap, undefined, getFVValuation(t));
+  const [sig, sigC] = nbSignal(t, sObj);
   const totalCost = qty * price;
   const newQty = (portfolio.qty[t]||0) + qty;
+  // Průměrná nákupní cena z dosavadních kusů a nového nákupu; bez ní by seděl počet, ale ne zisk
+  if(!portfolio.avgCost) portfolio.avgCost = {};
+  if(!portfolio.costQty) portfolio.costQty = {};
+  const cq = portfolio.costQty[t] || 0, ca = portfolio.avgCost[t] || 0, base = ca > 0 ? cq : 0;
+  portfolio.avgCost[t] = (ca * base + totalCost) / (base + qty);
+  portfolio.costQty[t] = base + qty;
   portfolio.qty[t] = newQty;
   closeAutoBuy();
   render(); dailySnapshot();
+  ghScheduleSave();
 
   // ── Zobraz "Co jsi koupil" modal ──
   document.getElementById('purch-ticker').textContent = t;
@@ -3103,44 +3114,60 @@ function confirmAutoBuy(){
     <div><div style="color:var(--muted);font-size:.58rem;text-transform:uppercase;letter-spacing:.06em">Roční DPS</div><div style="font-weight:600">$${(getDPS(t)*newQty).toFixed(2)}</div></div>
     <div><div style="color:var(--muted);font-size:.58rem;text-transform:uppercase;letter-spacing:.06em">Výnos</div><div style="font-weight:600">${sObj.yield.toFixed(1)}%</div></div>
   `;
-  const ranked = portfolio.tickers.map(x=>({t:x,score:calculateScore(x).score,p:getPrice(x)})).sort((a,b)=>b.score-a.score);
-  document.getElementById('purch-top3').innerHTML = ranked.slice(0,3).map((r,i)=>{
-    const [s,sc]=getSignal(r.score,false,undefined,getFVValuation(r.t));
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;${i<2?'border-bottom:1px solid var(--border)':''}">
-      <span style="font-weight:${r.t===t?'700':'400'};color:${r.t===t?'var(--green)':'var(--text)'}">${r.t}${r.t===t?' ← právě nakoupeno':''}</span>
-      <span style="color:${r.score>=75?'var(--green)':r.score>=50?'var(--yellow)':'var(--red)'}">skóre ${r.score}</span>
-    </div>`;
-  }).join('');
-
-  document.getElementById('apResult').innerHTML = `<div style="color:var(--muted);font-size:.62rem">POSLEDNÍ NÁKUP</div>
-    <div class="ap-best">${t} <span style="font-size:.8rem;color:var(--muted)">+${qty} ks</span></div>
-    <hr style="border-color:var(--border);margin:6px 0">
-    ${ranked.slice(0,3).map(r=>`<div class="ap-row"><span>${r.t}</span><span style="color:${r.score>=75?'var(--green)':r.score>=50?'#d97706':'#dc2626'}">${r.score}</span></div>`).join('')}`;
-
   document.getElementById('purchaseOverlay').classList.add('open');
 }
 
-// Naplní Autopilot Top 3 sidebar bez nákupu
-function renderAutopilotTop3(){
-  const el = document.getElementById('apResult');
-  if(!el || !portfolio.tickers.length) return;
-  const ranked = portfolio.tickers
-    .filter(x=>isFresh(x))
-    .map(x=>({t:x, score:calculateScore(x).score, p:getPrice(x)}))
-    .sort((a,b)=>b.score-a.score)
-    .slice(0,3);
-  if(!ranked.length){ el.innerHTML = '<span style="color:var(--muted)">Čekám na živé ceny…</span>'; return; }
-  el.innerHTML = `<div style="color:var(--muted);font-size:.58rem;margin-bottom:6px">Nejvyšší skóre s živou cenou</div>`
-    + ranked.map((r,i)=>{
-      const [s,sc]=getSignal(r.score,false,undefined,getFVValuation(r.t));
-      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;${i<2?'border-bottom:1px solid var(--border)':''}">
-        <span style="font-weight:700">${r.t}</span>
-        <div style="display:flex;align-items:center;gap:6px">
-          <span class="sig ${sc}" style="font-size:.55rem">${sigText(s)}</span>
-          <span style="color:${r.score>=75?'var(--green)':r.score>=50?'var(--yellow)':'var(--red)'}">skóre ${r.score}</span>
-        </div>
-      </div>`;
-    }).join('');
+// ═══════════════════════════════════════════════════════════════
+// DALŠÍ NÁKUP — filtr podle pravidel, ne investiční rada
+// 1. typ nejvíc pod cílem  2. vyřazení rizikových  3. cena  4. pořadí: krytí 40 %, výnos 30 %, dluh 30 %
+// ═══════════════════════════════════════════════════════════════
+const NB_MAX_SHARE = 10, NB_MIN_COVER = 1;
+function buyBudget(){ const n = parseFloat(localStorage.getItem('buyBudget')); return n > 0 ? n : 200; }
+function setBuyBudget(v){ const n = parseFloat(String(v).replace(',', '.')); if(n > 0) localStorage.setItem('buyBudget', String(n)); syncBuyBudget(); renderNextBuy(); }
+function syncBuyBudget(){ ['nbBudget', 'budgetInput'].forEach(id => { const e = document.getElementById(id); if(e && document.activeElement !== e) e.value = buyBudget(); }); }
+// Posoudí jeden titul: {t, qty, why:[důvody vyřazení], rank}
+function nbCheck(t, budget){
+  const s = calculateScore(t), price = getPrice(t), own = portfolio.qty[t] || 0, why = [], n = (x, d) => x.toLocaleString('cs-CZ', {minimumFractionDigits:d, maximumFractionDigits:d});
+  if(!isFresh(t)) return {t, s, price, qty:0, why:['chybí živá cena'], wait:true, rank:0};
+  const total = calcSectorValues().total, qty = price > 0 ? Math.floor(budget / price) : 0;
+  const now = total > 0 ? own * price / total * 100 : 0, after = (own + qty) * price / (total + qty * price) * 100;
+  const cut = ((divFeed && divFeed.items && divFeed.items[t] || {}).changes || []).some(c => c.type === 'cut' && Date.now() - Date.parse(c.date) < 365 * DAY_MS);
+  if(s.coverage < NB_MIN_COVER) why.push(`krytí jen ${n(s.coverage, 2)}×`);
+  if(cut) why.push('snížená dividenda za poslední rok');
+  if(now > NB_MAX_SHARE) why.push(`už tvoří ${n(now, 1)} % portfolia`);
+  else if(after > NB_MAX_SHARE) why.push(`po nákupu by tvořil přes ${NB_MAX_SHARE} % portfolia`);
+  if(getFVValuation(t) === 'over') why.push('nad spravedlivou cenou');
+  if(!qty) why.push(`rozpočet nestačí na 1 kus (${fmtUSD(price)})`);
+  return {t, s, price, qty, why, rank: s.coverageScore * 0.4 + Math.min(s.yield / 10, 1) * 30 + s.deScore * 0.3};
+}
+function nextBuy(budget = buyBudget()){
+  const { vals, total } = calcSectorValues();
+  const all = portfolio.tickers.map(t => ({...nbCheck(t, budget), type:getSectorGroup(t)}));
+  const types = Object.entries(TARGET_WEIGHTS).map(([key, c]) => ({key, label:c.label, gap:total > 0 ? c.target - (vals[key] || 0) / total * 100 : 0}))
+    .filter(x => x.gap > 0.5).sort((a, b) => b.gap - a.gap);
+  const skipped = [];
+  for(const ty of types){
+    const picks = all.filter(x => x.type === ty.key && !x.why.length).sort((a, b) => b.rank - a.rank).slice(0, 3);
+    if(picks.length) return {all, type:ty, picks, skipped};
+    skipped.push({...ty, empty:!all.some(x => x.type === ty.key)});
+  }
+  return {all, type:null, picks:[], skipped};
+}
+function renderNextBuy(){
+  const el = document.getElementById('nextBuy'); if(!el || !portfolio.tickers.length) return;
+  syncBuyBudget();
+  const r = nextBuy(), n = (x, d) => x.toLocaleString('cs-CZ', {minimumFractionDigits:d, maximumFractionDigits:d});
+  const waiting = r.all.filter(x => x.wait).length, open = el.querySelector('details')?.open;
+  if(waiting === r.all.length){
+    el.innerHTML = `<div class="b-sub">${getFinnhubKey() ? 'Čekám na živé ceny. Podle starých cen nic nenavrhuji.' : 'Bez živých cen nic nenavrhuji. <button class="nb-link" onclick="openSettings(\'keys\')">Zadat klíč Finnhub</button>'}</div>`;
+    return;
+  }
+  const skip = r.skipped.map(x => `${x.label} (chybí ${n(x.gap, 1)} p. b.): ${x.empty ? 'žádný titul v portfoliu' : 'žádný titul neprošel'}`);
+  el.innerHTML = (r.picks.length
+    ? `<div class="b-sub">${escHtml(r.type.label)} chybí do cíle ${n(r.type.gap, 1)} procentního bodu.</div>` + r.picks.map((x, i) => `<div class="b-pay"><span><b>${i + 1}. ${escHtml(x.t)}</b><small>krytí ${n(x.s.coverage, 2)}×, výnos ${n(x.s.yield, 1)} %, dluh ${n(x.s.de, 2)}×${getFVValuation(x.t) === 'under' ? ', pod spravedlivou cenou' : ''}</small></span><b>${x.qty} ks<small>${fmtUSD(x.qty * x.price)}</small></b><button class="btn2" onclick="openAutoBuyFor('${escHtml(x.t)}')">Zapsat</button></div>`).join('')
+    : '<div class="b-inc"><b>Tento měsíc nic</b></div><div class="b-sub">Pravidly neprošel žádný titul z typů, které jsou pod cílem.</div>')
+    + `<details class="nb-why"${open ? ' open' : ''}><summary>Proč ne ostatní</summary>${skip.map(x => `<div>${escHtml(x)}</div>`).join('')}${r.all.filter(x => !r.picks.includes(x)).map(x => `<div><b>${escHtml(x.t)}</b>: ${escHtml(x.why.join(', ') || (r.type && x.type === r.type.key ? 'nižší pořadí' : getSectorDiff(x.t) <= 0.5 ? 'prošel, ale typ ' + (TARGET_WEIGHTS[x.type]?.label || x.type) + ' už je na cíli nebo nad ním' : 'prošel, ale přednost má typ víc pod cílem'))}</div>`).join('')}</details>`
+    + '<p class="b-note">Filtr podle pravidel, ne investiční rada. Rozpočet je na jeden titul, ne na všechny.</p>';
 }
 
 function closePurchase(){
@@ -3311,7 +3338,7 @@ function renderRebalance(){
     const s = portfolio.sectors[t] || 'Other';
     if(!tickersBySector[s]) tickersBySector[s] = [];
     const sObj = calculateScore(t);
-    const [sig, sigC] = getSignal(sObj.score, sObj.trap, undefined, getFVValuation(t));
+    const [sig, sigC] = nbSignal(t, sObj);
     tickersBySector[s].push({ t, sig, sigC, score: sObj.score });
   });
 
@@ -3348,12 +3375,12 @@ function renderRebalance(){
     let tickerHtml = '';
     if(tickers.length > 0){
       tickerHtml = tickers.map(tk => {
-        const highlight = isUnder && (tk.sig.includes('BUY') || tk.sig.includes('STRONG'));
+        const highlight = isUnder && !nbCheck(tk.t, buyBudget()).why.length;
         const clickable = highlight;
         return `<span style="display:inline-flex;align-items:center;gap:3px;margin-right:4px;
           ${highlight ? 'background:rgba(var(--green-rgb),.1);border:1px solid rgba(var(--green-rgb),.3);border-radius:6px;padding:1px 5px;cursor:pointer;transition:all .15s' : ''}
-          ${highlight ? 'title="Klikni pro Auto Buy"' : ''}"
-          ${clickable ? `onclick="openAutoBuyFor('${tk.t}')" title="Klikni → Auto Buy"` : ''}>
+          ${highlight ? 'title="Zapsat nákup"' : ''}"
+          ${clickable ? `onclick="openAutoBuyFor('${tk.t}')" title="Zapsat nákup"` : ''}>
           <span style="font-weight:600;font-family:var(--font-mono);font-size:.65rem${clickable?';text-decoration:underline dotted':''}">${tk.t}</span>
           <span class="sig ${tk.sigC}" style="font-size:.52rem;padding:1px 4px">${sigText(tk.sig)}</span>
           ${clickable ? '<span style="font-size:.5rem;color:var(--green)">🛒</span>' : ''}
@@ -3367,7 +3394,7 @@ function renderRebalance(){
     }
 
     // Doporučení: pokud je podváženo a má BUY signál → zvýrazni
-    const hasBuySignal = tickers.some(tk => tk.sig.includes('BUY'));
+    const hasBuySignal = tickers.some(tk => !nbCheck(tk.t, buyBudget()).why.length);
     const actionBadge = isUnder && hasBuySignal
       ? `<span style="font-size:.58rem;background:rgba(var(--green-rgb),.15);color:var(--green);border:1px solid rgba(var(--green-rgb),.3);border-radius:6px;padding:1px 6px;margin-left:4px">⭐ nakoupit</span>`
       : isUnder && suggestions.length > 0
