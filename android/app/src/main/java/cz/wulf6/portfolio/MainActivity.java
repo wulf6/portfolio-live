@@ -24,9 +24,10 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private static final String HOST = "wulf6.github.io", PATH = "/portfolio-live/";
     private static final String HOME = "https://" + HOST + PATH;
-    private static final int PICK = 1, SAVE = 2, CAMERA = 3;
+    private static final int PICK = 1, SAVE = 2, CAMERA = 3, ALLOW_INSTALL = 4;
 
     private WebView web;
+    private Updater updater;
     private ValueCallback<Uri[]> picker;
     private byte[] pending;
     private PermissionRequest cameraAsk;
@@ -94,6 +95,7 @@ public class MainActivity extends Activity {
             }
         });
 
+        updater = new Updater(this, ALLOW_INSTALL);
         if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
     }
 
@@ -127,6 +129,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == ALLOW_INSTALL) { updater.onPermissionResult(); return; }
         Uri u = result == RESULT_OK && data != null ? data.getData() : null;
         if (code == PICK && picker != null) {
             picker.onReceiveValue(u == null ? null : new Uri[]{u});
@@ -149,7 +152,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); updater.check(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 }

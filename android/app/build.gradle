@@ -4,7 +4,7 @@ android {
     compileSdk 35
     defaultConfig {
         applicationId 'cz.wulf6.portfolio'
-        minSdk 26
+        minSdk 28
         targetSdk 34
         versionCode Integer.parseInt(System.getenv('BUILD_NO') ?: '1')
         versionName "1.${versionCode}"
