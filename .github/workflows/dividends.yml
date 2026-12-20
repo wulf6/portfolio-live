@@ -1,0 +1,35 @@
+name: Kontrola dividend
+on:
+  schedule:
+    - cron: '23 7 * * 6'   # každou sobotu ráno
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/dividends.py', '.github/workflows/dividends.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency: dividends
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/dividends.py
+      - name: Uložit
+        id: save
+        run: |
+          git diff --quiet -- dividends.json && exit 0
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git commit -qam "Kontrola dividend"
+          for i in 1 2 3 4; do
+            git pull -q --rebase && git push -q && echo "changed=1" >> "$GITHUB_OUTPUT" && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Zveřejnit na webu
+        if: steps.save.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

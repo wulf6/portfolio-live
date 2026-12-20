@@ -1277,7 +1277,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v15.5';
+const APP_VERSION = 'v15.6';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1561,7 +1561,7 @@ async function aiSummarize(t){
       dividenda_rocne_usd: +(dividendData[t] || 0).toFixed(3), vynos_pct: +s.yield.toFixed(2),
       rust_dividendy_pct: +s.growth.toFixed(1),
       kryti_dividendy: f.niiCoverage ?? null, dluh_k_vlastnimu_jmeni: f.de ?? null,
-      vyplatni_pomer: f.payout ?? null, cena_k_NAV: f.pNav ?? null, pe: f.pe ?? null,
+      vyplatni_pomer: f.payout ?? null, cena_k_NAV: pNavOf(t), pe: f.pe ?? null,
       beta: y.beta ?? null, max_52t: y.high52 ?? null, min_52t: y.low52 ?? null,
       ferova_hodnota_usd: fvr ? {od:+fvr.low.toFixed(2), do:+fvr.high.toFixed(2), metoda:fvr.method} : null,
       skore_aplikace: s.score,
@@ -2028,6 +2028,11 @@ let yfData = {};
 
 function getPrice(t){ return prices[t]||portfolio.fallback[t]||0; }
 function getDPS(t){ return dividendData[t]||0; }
+// Cena / NAV: z posledního známého NAV na akcii a aktuální ceny; bez NAV zůstává uložený poměr
+function pNavOf(t){
+  const f = fundamentals[t] || {}, p = getPrice(t);
+  return f.nav > 0 && p > 0 ? +(p / f.nav).toFixed(3) : (f.pNav ?? null);
+}
 
 function calculateScore(t){
   const price = getPrice(t);
@@ -2120,7 +2125,7 @@ function calculateScore(t){
   // Pro BDC/REIT: P/NAV je smysluplnější než P/E
   // Discount to NAV = příležitost (PFLT 0.88 = dobré), premium = riziko (MAIN 1.65 = drahé)
   let valuationScore = 0;
-  const pNav = f.pNav;
+  const pNav = pNavOf(t);
   if(isBDCorREIT && pNav != null){
     if(pNav <= 0.90) valuationScore = 100;
     else if(pNav <= 1.00) valuationScore = 85;
@@ -2631,7 +2636,7 @@ function fairValueRange(t){
 
   // ── BDC: primárně NAV model ──────────────────────────────────
   if(ts === 'BDC'){
-    const pNav = loc.pNav || (yfData[t]&&yfData[t].pNav) || null;
+    const pNav = pNavOf(t) || (yfData[t]&&yfData[t].pNav) || null;
     if(pNav && price && pNav > 0){
       const nav = price / pNav;
       // P/NAV pásmo dle kvality + coverage
@@ -2718,7 +2723,7 @@ function renderDetail(t){
   const s=calculateScore(t);
   const nii  = f.niiCoverage!=null ? f.niiCoverage : loc.niiCoverage;
   const de   = f.de!=null           ? f.de           : loc.de;
-  const pNav = f.pNav!=null         ? f.pNav         : loc.pNav;
+  const pNav = loc.nav ? pNavOf(t) : f.pNav!=null ? f.pNav : loc.pNav;
   const pe   = f.pe!=null           ? f.pe           : loc.pe;
   const payR = f.payoutRatio!=null  ? f.payoutRatio  : (loc.payout!=null ? loc.payout*100 : null);
 
@@ -2963,6 +2968,7 @@ function render(){
     if(isBDCorREIT && sObj.coverage < 0.90) alerts.push({icon:'📉',msg:t+' — NII coverage pod 90% ('+sObj.coverage.toFixed(2)+'×)'});
     if(sObj.growth<1.5 && !isBDCorREIT) alerts.push({icon:'📉',msg:t+' — Nízký růst div. ('+sObj.growth.toFixed(1)+'%)'});
   });
+  alerts.unshift(...divFeedAlerts());
   document.getElementById('alertsBox').innerHTML = alerts.length ? alerts.map(a=>`<div class="alert-item">${a.icon} ${a.msg}</div>`).join('') : '<span style="color:var(--muted)">✓ Žádné alerty</span>';
   renderChart();
   renderSectorPie();
@@ -3164,10 +3170,10 @@ function closeAutoBuy(){
 
 // Cílové váhy sektorů (%)
 const TARGET_WEIGHTS = {
-  'BDC':    { target: 47, color: '#0284c7', label: 'BDC' },
-  'REIT':   { target: 22, color: '#94a3b8', label: 'REIT' },
+  'BDC':    { target: 40, color: '#0284c7', label: 'BDC' },
+  'REIT':   { target: 30, color: '#94a3b8', label: 'REIT' },
   'Other':  { target: 11, color: '#d97706', label: 'Telco/Tabák' },
-  'Pharma': { target:  9, color: '#7c3aed', label: 'Pharma' },
+  'Pharma': { target:  8, color: '#7c3aed', label: 'Pharma' },
   'Staples':{ target:  6, color: '#0891b2', label: 'Consumer Staples' },
   'Energy': { target:  5, color: '#b45309', label: 'Energy/MLP' },
 };
@@ -3786,7 +3792,7 @@ function openEdit(t){
   const fields = [];
   if(isBDC) fields.push(
     `<label style="font-size:.62rem;font-weight:600">P/NAV (aktuální cena / NAV)</label>
-     <input id="ef_pNav" type="number" step="0.01" value="${f.pNav||''}" placeholder="např. 0.91" style="padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:.72rem;font-family:var(--font-mono)">`,
+     <input id="ef_pNav" type="number" step="0.01" value="${pNavOf(t)||''}" placeholder="např. 0.91" style="padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:.72rem;font-family:var(--font-mono)">`,
     `<label style="font-size:.62rem;font-weight:600">NII coverage (NII / dividenda)</label>
      <input id="ef_nii" type="number" step="0.01" value="${f.niiCoverage||''}" placeholder="např. 1.08" style="padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:.72rem;font-family:var(--font-mono)">`
   );
@@ -3813,7 +3819,7 @@ function saveEdit(){
   const nii    = document.getElementById('ef_nii');
   const de     = document.getElementById('ef_de');
   const growth = document.getElementById('ef_growth');
-  if(pNav&&pNav.value)    fundamentals[t].pNav        = parseFloat(pNav.value);
+  if(pNav&&pNav.value){   fundamentals[t].pNav        = parseFloat(pNav.value); if(getPrice(t) > 0) fundamentals[t].nav = +(getPrice(t) / fundamentals[t].pNav).toFixed(2); }
   if(nii&&nii.value)      fundamentals[t].niiCoverage = parseFloat(nii.value);
   if(de&&de.value)        fundamentals[t].de          = parseFloat(de.value);
   if(growth&&growth.value) dividendGrowth[t]          = parseFloat(growth.value)/100;
@@ -4078,7 +4084,7 @@ function renderDataTable(){
         <span style="color:${dpsColor}">${(dividendData[t]||0).toFixed(2)}</span>
         <div style="font-size:.48rem;color:${dpsColor}">${dpsLabel}</div></td>
       <td style="padding:5px 7px;text-align:center">${f.de!=null?f.de.toFixed(2):'—'}</td>
-      <td style="padding:5px 7px;text-align:center">${isBDC?(f.pNav!=null?f.pNav.toFixed(2):'<span style="color:var(--red)">?</span>'):'—'}</td>
+      <td style="padding:5px 7px;text-align:center">${isBDC?(pNavOf(t)!=null?pNavOf(t).toFixed(2):'<span style="color:var(--red)">?</span>'):'—'}</td>
       <td style="padding:5px 7px;text-align:center">${(isBDC||isREIT)?(f.niiCoverage!=null?f.niiCoverage.toFixed(2)+'×':'<span style="color:var(--red)">?</span>'):'—'}</td>
       <td style="padding:5px 7px;text-align:center">${f.payout!=null?(f.payout*100).toFixed(0)+'%':'—'}</td>
       <td style="padding:5px 7px;text-align:center;color:${fColor};font-size:.58rem">${fLabel} ${manual}</td>
@@ -4197,6 +4203,7 @@ function ghApply(data){
   if(data.fundCache) localStorage.setItem(FUND_CACHE_KEY, JSON.stringify(data.fundCache));
   if(data.divHistory) mergeDividendHistory(data.divHistory);
   applyRefData(data.refDataV);
+  applyDivFeed();
   // Ulož i do localStorage aby přežil reload
   try{ localStorage.setItem('portfolio_v8', JSON.stringify({
     qty: portfolio.qty, tickers: portfolio.tickers, sectors: portfolio.sectors,
@@ -4513,7 +4520,7 @@ async function refreshDpsAll(force=false){
   let updated = 0;
   const nowTs = Date.now();
   for(const t of portfolio.tickers){
-    const dps = await fetchOneDps(t, token);
+    const dps = divFeedDps(t) ?? await fetchOneDps(t, token);
     if(dps !== null){
       const old = dividendData[t] || 0;
       dividendData[t] = dps;
@@ -4935,13 +4942,13 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden){ rend
 // použije se jednou na verzi dat, další obnova z Finnhubu a novější ruční úpravy mají přednost.
 // dps = pravidelná roční dividenda BEZ mimořádných příplatků, niiCoverage = zisk (NII/AFFO) / dps
 // ═══════════════════════════════════════════════════════════════
-const REF_V = 20261220, REF_TS = Date.UTC(2026, 11, 20);
+const REF_V = 20261221, REF_TS = Date.UTC(2026, 11, 20);
 const REF = {
-  PFLT:{dps:0.96,  f:{niiCoverage:1.04, de:1.52, payout:0.96, pNav:0.64}, growth:0.001},  // od 7/2026 0,08 $ měsíčně (dříve 0,1025 $), NII 0,25 $/Q, NAV 10,15 $
-  ARCC:{dps:1.92,  f:{niiCoverage:0.96, de:1.06, payout:1.04}},                       // core EPS 0,46 $ vs. 0,48 $
-  CSWC:{dps:2.32,  f:{niiCoverage:1.00, payout:1.00, pNav:1.41}},                     // + 0,06 $/Q příplatek, NAV 16,64 $
-  HTGC:{dps:1.60,  f:{niiCoverage:1.18, de:0.94, payout:0.85, pNav:1.37}},            // + 0,07 $/Q příplatek, NAV 12,26 $
-  MAIN:{dps:3.24,  f:{niiCoverage:1.19}},                                             // od 1/2027 0,27 $ měsíčně, + 0,30 $/Q příplatek, DNII 0,96 $
+  PFLT:{dps:0.96,  f:{niiCoverage:1.04, de:1.52, payout:0.96, nav:10.15}, growth:0.001},  // od 7/2026 0,08 $ měsíčně (dříve 0,1025 $), NII 0,25 $/Q, NAV 10,15 $
+  ARCC:{dps:1.92,  f:{niiCoverage:0.96, de:1.06, payout:1.04, nav:19.31}},                       // core EPS 0,46 $ vs. 0,48 $
+  CSWC:{dps:2.32,  f:{niiCoverage:1.00, payout:1.00, nav:16.64}},                     // + 0,06 $/Q příplatek, NAV 16,64 $
+  HTGC:{dps:1.60,  f:{niiCoverage:1.18, de:0.94, payout:0.85, nav:12.26}},            // + 0,07 $/Q příplatek, NAV 12,26 $
+  MAIN:{dps:3.24,  f:{niiCoverage:1.19, nav:34.22}},                                             // od 1/2027 0,27 $ měsíčně, + 0,30 $/Q příplatek, DNII 0,96 $
   O:   {dps:3.258, f:{niiCoverage:1.37, payout:0.73}},
   WPC: {dps:3.84,  f:{niiCoverage:1.37, payout:0.73}},
   OHI: {dps:2.72,  f:{niiCoverage:1.21, payout:0.83}},
@@ -4970,12 +4977,54 @@ function applyRefData(storedV){
   }catch(e){}
 }
 
+// ═══════════════════════════════════════════════════════════════
+// TÝDENNÍ KONTROLA DIVIDEND — dividends.json plní GitHub (tools/dividends.py), bez klíče
+// ═══════════════════════════════════════════════════════════════
+const DIV_FEED_LS = 'divFeed';
+let divFeed = null;
+const divFeedDps = t => { const i = divFeed && divFeed.items && divFeed.items[t]; return i && Date.now() - Date.parse(divFeed.updated) < 21 * DAY_MS && i.reg > 0 && i.freq > 0 ? +(i.reg * i.freq).toFixed(4) : null; };
+function applyDivFeed(){
+  if(!divFeed) return false;
+  let changed = false;
+  for(const t of portfolio.tickers){
+    const d = divFeedDps(t);
+    if(d == null) continue;
+    if(Math.abs((dividendData[t] || 0) - d) > 0.0005){ dividendData[t] = d; changed = true; }
+    dpsTs[t] = Date.parse(divFeed.items[t].checked || divFeed.updated) || Date.now();
+  }
+  return changed;
+}
+async function loadDivFeed(){
+  try{
+    const r = await fetch('./dividends.json?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    const d = await r.json();
+    if(!d || !d.items) return;
+    divFeed = d; localStorage.setItem(DIV_FEED_LS, JSON.stringify(d));
+    applyDivFeed(); render();
+  }catch(e){}
+}
+function divFeedAlerts(){
+  if(!divFeed) return [];
+  const out = [], since = Date.now() - 180 * DAY_MS, n = x => Number(x).toLocaleString('cs-CZ', {maximumFractionDigits:4});
+  for(const t of portfolio.tickers){
+    const c = ((divFeed.items[t] || {}).changes || []).filter(c => (c.type === 'cut' || c.type === 'less') && Date.parse(c.date) > since).pop();
+    if(c) out.push({icon:'🔻', msg:`${escHtml(t)} — ${c.type === 'cut' ? 'dividenda snížena' : 'výplata i s příplatkem klesla'} o ${Math.round((1 - c.to / c.from) * 100)} % (${n(c.from)} → ${n(c.to)} $, ${bDate(c.date)})`});
+  }
+  if(Date.now() - Date.parse(divFeed.updated) > 21 * DAY_MS) out.push({icon:'⏱️', msg:`Dividendy nebyly ověřeny od ${bDate(divFeed.updated)}`});
+  return out;
+}
+
 // Načti cache okamžitě při startu (zobrazí poslední uložená data)
 loadLocalState();
 loadDpsCache();
 loadFundCache();
 applyRefData(parseInt(localStorage.getItem('refDataV') || '0'));
+try{ divFeed = JSON.parse(localStorage.getItem(DIV_FEED_LS) || 'null'); }catch(e){}
+applyDivFeed();
 loadQuoteCache();
+setTimeout(loadDivFeed, 1200);
+setInterval(loadDivFeed, DAY_MS / 2);
 document.getElementById('verLabel').textContent = 'Verze ' + APP_VERSION;
 setTab(localStorage.getItem('activeTab') || 'prehled');
 
