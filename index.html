@@ -1277,7 +1277,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v15.4';
+const APP_VERSION = 'v15.5';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -4151,6 +4151,7 @@ function ghSerialize(){
     dpsCache:      JSON.parse(localStorage.getItem(DPS_CACHE_KEY)||'{}'),
     fundCache:     JSON.parse(localStorage.getItem(FUND_CACHE_KEY)||'{}'),
     divHistory:    loadDividendHistory(),
+    refDataV:      REF_V,
   };
 }
 
@@ -4195,6 +4196,7 @@ function ghApply(data){
   if(data.dpsCache)  localStorage.setItem(DPS_CACHE_KEY,  JSON.stringify(data.dpsCache));
   if(data.fundCache) localStorage.setItem(FUND_CACHE_KEY, JSON.stringify(data.fundCache));
   if(data.divHistory) mergeDividendHistory(data.divHistory);
+  applyRefData(data.refDataV);
   // Ulož i do localStorage aby přežil reload
   try{ localStorage.setItem('portfolio_v8', JSON.stringify({
     qty: portfolio.qty, tickers: portfolio.tickers, sectors: portfolio.sectors,
@@ -4928,10 +4930,51 @@ setInterval(() => { if(!document.hidden) syncBonds(); }, 60000);
 setInterval(refreshFx, DAY_MS / 4);
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ renderBonds(); refreshFx(); syncBonds(); } });
 
+// ═══════════════════════════════════════════════════════════════
+// OVĚŘENÉ ÚDAJE — z výsledků a oznámení firem. Opraví i starší data ze synchronizace;
+// použije se jednou na verzi dat, další obnova z Finnhubu a novější ruční úpravy mají přednost.
+// dps = pravidelná roční dividenda BEZ mimořádných příplatků, niiCoverage = zisk (NII/AFFO) / dps
+// ═══════════════════════════════════════════════════════════════
+const REF_V = 20261220, REF_TS = Date.UTC(2026, 11, 20);
+const REF = {
+  PFLT:{dps:0.96,  f:{niiCoverage:1.04, de:1.52, payout:0.96, pNav:0.64}, growth:0.001},  // od 7/2026 0,08 $ měsíčně (dříve 0,1025 $), NII 0,25 $/Q, NAV 10,15 $
+  ARCC:{dps:1.92,  f:{niiCoverage:0.96, de:1.06, payout:1.04}},                       // core EPS 0,46 $ vs. 0,48 $
+  CSWC:{dps:2.32,  f:{niiCoverage:1.00, payout:1.00, pNav:1.41}},                     // + 0,06 $/Q příplatek, NAV 16,64 $
+  HTGC:{dps:1.60,  f:{niiCoverage:1.18, de:0.94, payout:0.85, pNav:1.37}},            // + 0,07 $/Q příplatek, NAV 12,26 $
+  MAIN:{dps:3.24,  f:{niiCoverage:1.19}},                                             // od 1/2027 0,27 $ měsíčně, + 0,30 $/Q příplatek, DNII 0,96 $
+  O:   {dps:3.258, f:{niiCoverage:1.37, payout:0.73}},
+  WPC: {dps:3.84,  f:{niiCoverage:1.37, payout:0.73}},
+  OHI: {dps:2.72,  f:{niiCoverage:1.21, payout:0.83}},
+  VICI:{dps:1.84,  f:{niiCoverage:1.35, payout:0.74}},
+  MO:  {dps:4.44,  f:{payout:0.78}},
+  VZ:  {dps:2.83,  f:{}},
+  BMY: {dps:2.54,  f:{}}
+};
+function applyRefData(storedV){
+  if((storedV || 0) >= REF_V) return;
+  const read = k => { try{ return JSON.parse(localStorage.getItem(k) || '{}') || {}; }catch(e){ return {}; } };
+  const dc = read(DPS_CACHE_KEY), fc = read(FUND_CACHE_KEY);
+  for(const [t, r] of Object.entries(REF)){
+    if(!portfolio.tickers.includes(t)) continue;
+    dividendData[t] = r.dps; if(dc[t]) dc[t] = r.dps; dpsTs[t] = REF_TS;
+    if(r.growth !== undefined) dividendGrowth[t] = r.growth;
+    if(!(fc[t] && fc[t].manualTs > REF_TS)){
+      fundamentals[t] = {...(fundamentals[t] || {}), ...r.f};
+      if(fc[t]) Object.assign(fc[t], r.f);
+    }
+  }
+  try{
+    localStorage.setItem(DPS_CACHE_KEY, JSON.stringify(dc));
+    localStorage.setItem(FUND_CACHE_KEY, JSON.stringify(fc));
+    localStorage.setItem('refDataV', String(REF_V));
+  }catch(e){}
+}
+
 // Načti cache okamžitě při startu (zobrazí poslední uložená data)
 loadLocalState();
 loadDpsCache();
 loadFundCache();
+applyRefData(parseInt(localStorage.getItem('refDataV') || '0'));
 loadQuoteCache();
 document.getElementById('verLabel').textContent = 'Verze ' + APP_VERSION;
 setTab(localStorage.getItem('activeTab') || 'prehled');
