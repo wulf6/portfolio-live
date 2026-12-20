@@ -1,4 +1,4 @@
-const CACHE = 'portfolio-v8';
+const CACHE = 'portfolio-v9';
 const SHELL = [
   './',
   './index.html',
@@ -28,6 +28,9 @@ self.addEventListener('fetch', e => {
 
   // Ignoruj chrome-extension a non-http requesty
   if(!url.startsWith('http')) return;
+
+  // Data portfolia s časovou značkou — jen ze sítě, jinak by cache rostla s každým dotazem
+  if(url.includes('.json?t=')) return;
 
   // GitHub API a ceny — vždy network, nikdy necachuj
   if(url.includes('api.github.com') || url.includes('frankfurter') || url.includes('finance.yahoo') ||
