@@ -745,6 +745,11 @@ html.dark .b-form input{color-scheme:dark}
 .b-fx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.66rem;color:var(--muted);margin-top:8px}
 .b-fx input{width:84px;min-height:38px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
 
+/* ═══ v15.3 — odstup lišty od systémových tlačítek telefonu ═══ */
+.bnav{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+@media(max-width:1023px){body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+html.tablet body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
 /* ═══ v15.2 — tablet na šířku: stejné záložky jako na výšku, celé tabulky ═══ */
 html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 @media(min-width:1024px){
@@ -1266,7 +1271,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v15.2';
+const APP_VERSION = 'v15.3';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
