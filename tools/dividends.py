@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Týdenní kontrola dividend (GitHub Actions). Zdroj: historie výplat z Yahoo Finance.
+"""Týdenní kontrola dividend (GitHub Actions, sobota ráno). Zdroj: historie výplat z Yahoo Finance.
 
 Zapíše dividends.json, který čte web i aplikace. `reg` je pravidelná výplata bez příplatků,
 `last` poslední skutečná výplata. Snížení aplikace ukáže v Upozornění.
