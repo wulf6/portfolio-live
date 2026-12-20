@@ -14,6 +14,10 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+// Tablet poznáme podle dotykového ovládání, ne podle šířky – jinak by na šířku dostal vzhled pro počítač
+if(/Android|iPad/.test(navigator.userAgent) || matchMedia('(pointer:coarse)').matches) document.documentElement.classList.add('tablet');
+</script>
 <style>
 html { font-size: 110% }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -564,7 +568,7 @@ a{color:var(--blue)}
 .bnav button.on svg{color:var(--green)}
 .bnav .fab{width:50px;height:50px;min-height:0;margin:0 auto;border-radius:16px;background:var(--green);color:var(--on-green);font-size:1.875rem;font-weight:300;line-height:1}
 body{padding-bottom:88px}
-@media(min-width:1024px){.bnav{display:none}body{padding-bottom:24px}}
+@media(min-width:1024px){html:not(.tablet) .bnav{display:none}html:not(.tablet) body{padding-bottom:24px}}
 @media(max-width:1023px){.tab-hidden{display:none!important}}
 
 /* KPI */
@@ -678,7 +682,7 @@ td.stale small{display:block;font-size:.52rem;opacity:.85}
 #imVideo{width:100%;border-radius:12px;margin-bottom:10px;background:#000}
 #imScanBtn{width:100%}
 #toast{background:var(--card2);color:var(--text);border-color:var(--border);font-family:var(--font-ui);bottom:100px;white-space:normal;max-width:90vw;text-align:center}
-@media(min-width:1024px){#toast{bottom:24px}}
+@media(min-width:1024px){html:not(.tablet) #toast{bottom:24px}}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -740,6 +744,14 @@ html.dark .b-form input{color-scheme:dark}
 .b-inc.t{border-top:1px solid var(--border);margin-top:4px;padding-top:10px;font-weight:700;font-size:.9rem}
 .b-fx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.66rem;color:var(--muted);margin-top:8px}
 .b-fx input{width:84px;min-height:38px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
+
+/* ═══ v15.2 — tablet na šířku: stejné záložky jako na výšku, celé tabulky ═══ */
+html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
+@media(min-width:1024px){
+  html.tablet .main-grid{grid-template-columns:minmax(0,1fr)!important}
+  html.tablet .side-stack{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start}
+  html.tablet .side-stack .card{grid-column:auto!important}
+}
 </style>
 <script>try{var fs=parseFloat(localStorage.getItem('fontScale')||'1');if(fs&&fs!==1)document.documentElement.style.fontSize=(fs*100)+'%';}catch(e){}</script>
 </head>
@@ -1254,7 +1266,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v15.1';
+const APP_VERSION = 'v15.2';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1896,13 +1908,14 @@ async function saveKeys(){
 }
 function closeSettings(){ document.getElementById('setOverlay').classList.remove('open'); }
 
-// ── Záložky (telefon a tablet) ──
+// ── Záložky (telefon a tablet v obou polohách) ──
+function tabMode(){ return window.innerWidth < 1024 || document.documentElement.classList.contains('tablet'); }
 function setTab(name){
   document.body.dataset.tab = name;
   document.querySelectorAll('[data-tab-of]').forEach(el => el.classList.toggle('tab-hidden', !el.dataset.tabOf.split(' ').includes(name)));
   document.querySelectorAll('.bnav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   try{ localStorage.setItem('activeTab', name); }catch(e){}
-  if(window.innerWidth < 1024) window.scrollTo(0, 0);
+  if(tabMode()) window.scrollTo(0, 0);
   setTimeout(() => window.dispatchEvent(new Event('resize')), 30);
 }
 
@@ -3998,7 +4011,7 @@ function togglePcCard(id){
 }
 // Na mobilu/tabletu všechny karty rozbalit (PC collapsible nemá efekt)
 function initPcCards(){
-  if(window.innerWidth < 1024){
+  if(tabMode()){
     document.querySelectorAll('.pc-collapsible').forEach(el=>{
       el.classList.add('expanded');
     });
