@@ -988,7 +988,7 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
       <label>Nominál celkem (Kč)<input name="nominal" inputmode="decimal"></label>
       <label>Datum nákupu<input name="buyDate" type="date"></label>
       <label>Cena bez AÚV (%)<input name="buyPrice" inputmode="decimal" placeholder="100"></label>
-      <label>Zaplacený AÚV (Kč)<input name="aiv" inputmode="decimal" placeholder="odhad"></label>
+      <label>Zaplacený AÚV (Kč)<input name="aiv" inputmode="decimal" placeholder="odhad, po rozhodném dni záporný"></label>
       <label>Poplatky (Kč)<input name="fee" inputmode="decimal" placeholder="0"></label>
       <button type="button" class="btn2" style="min-height:44px;align-self:end" onclick="fillFioFee()">Spočítat podle Fio</button>
       <h4>Podmínky</h4>
@@ -1299,7 +1299,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v15.8';
+const APP_VERSION = 'v15.9';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -4611,8 +4611,14 @@ function bondPeriods(b){
   }
   return out;
 }
+// Záporný AÚV = nákup po rozhodném dni: nejbližší kupon dostane ještě prodávající
+const bondExCoupon = b => b.aiv != null && b.aiv < 0;
+function bondFrom(b, from){
+  const l = bondPeriods(b).filter(p => p.date > from);
+  return from === b.buyDate && bondExCoupon(b) ? l.slice(1) : l;
+}
 // Kupony, které náleží držiteli
-function bondCoupons(b){ return bondPeriods(b).filter(p => p.date > b.buyDate && (!b.endDate || p.date <= b.endDate)); }
+function bondCoupons(b){ return bondFrom(b, b.buyDate).filter(p => !b.endDate || p.date <= b.endDate); }
 function bondAccrued(b, iso){
   if(iso >= b.maturity) return 0;
   const p = bondPeriods(b).find(p => p.from <= iso && iso < p.date);
@@ -4632,7 +4638,7 @@ function bondIrr(cost, flows){   // efektivní roční výnos v %
 function bondYield(b, from, cost, end, redeemPct, net){
   if(end <= from) return null;
   const k = net ? 1 - BOND_TAX : 1;
-  const flows = bondPeriods(b).filter(p => p.date > from && p.date <= end).map(p => ({t:bYears(from, p.date), cf:p.gross * k}));
+  const flows = bondFrom(b, from).filter(p => p.date <= end).map(p => ({t:bYears(from, p.date), cf:p.gross * k}));
   flows.push({t:bYears(from, end), cf:b.nominal * redeemPct / 100 + bondAccrued(b, end) * k});
   return bondIrr(cost, flows);
 }
@@ -4677,7 +4683,7 @@ function cleanBond(r){
     if(!isFinite(v) || v < lo || v > hi) bad('Zkontroluj pole ' + label + '.');
     b[k] = v;
   };
-  num('nominal', 'Nominál', 1, 1e10, true); num('buyPrice', 'Cena bez AÚV', 1, 300, true); num('aiv', 'Zaplacený AÚV', 0, 1e9); num('fee', 'Poplatky', 0, 1e8);
+  num('nominal', 'Nominál', 1, 1e10, true); num('buyPrice', 'Cena bez AÚV', 1, 300, true); num('aiv', 'Zaplacený AÚV', -1e7, 1e9); num('fee', 'Poplatky', 0, 1e8);
   num('coupon', 'Kupon', 0, 100, true); num('callPrice', 'Cena při předčasném splacení', 1, 300); num('mktPrice', 'Tržní cena', 0.01, 300);
   b.freq = Number(r.freq ?? 1); if(!(b.freq in BOND_FREQ)) bad('Neznámá frekvence výplat.');
   const date = (k, label, req) => { const v = r[k]; if(!v){ if(req) bad('Vyplň pole ' + label + '.'); return; } if(!bValidDate(v) || v < '1990' || v > '2150') bad('Zkontroluj pole ' + label + '.'); b[k] = v; };
