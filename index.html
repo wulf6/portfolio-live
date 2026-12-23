@@ -228,6 +228,8 @@ canvas.small-chart{width:100%!important;height:100%!important}
   z-index:100;align-items:center;justify-content:center;
 }
 .modal-overlay.open{display:flex}
+.f-hist{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;font-family:var(--font-mono);font-size:.62rem;padding:6px 12px;color:var(--muted)}
+.f-hist span:nth-child(3n+2){text-align:right}
 .modal{
   background:white;border:1px solid var(--border);
   border-radius:18px;padding:24px;width:360px;max-width:95vw;
@@ -1006,6 +1008,26 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
     </form>
   </div>
 </div>
+<div class="modal-overlay" id="fundOverlay" onclick="if(event.target===this)closeFundForm()">
+  <div class="modal sheet">
+    <div class="sheet-head"><h3 id="ffTitle">Přidat fond</h3><button class="x" onclick="closeFundForm()" aria-label="Zavřít">✕</button></div>
+    <form class="b-form" id="fundForm" onsubmit="saveFundForm(event)" autocomplete="off" novalidate>
+      <label>ISIN<input name="isin" maxlength="12" autocapitalize="characters" oninput="fundIsinHint(this.value)"></label>
+      <label>Platforma<input name="platform" maxlength="40" placeholder="např. George"></label>
+      <label class="w">Název<input name="name" maxlength="80"></label>
+      <div class="w b-note" id="ffHint"></div>
+      <label>Počet kusů<input name="units" inputmode="decimal"></label>
+      <label>Aktuální hodnota celkem (Kč)<input name="value" inputmode="decimal"></label>
+      <h4>Dividenda (jen pokud ji aplikace nezná sama)</h4>
+      <label>Poslední dividenda (Kč/ks, hrubě)<input name="divPs" inputmode="decimal"></label>
+      <label>Dividendový výnos (%)<input name="divYield" inputmode="decimal"></label>
+      <label>Rozhodný den<input name="divRec" type="date"></label>
+      <label>Den výplaty<input name="divPay" type="date"></label>
+      <div class="w err-msg" id="ffErr" role="alert"></div>
+      <div class="w row-btns"><button class="btn2 pri" type="submit">Uložit</button><button class="btn2" type="button" onclick="closeFundForm()">Zrušit</button><button class="btn2" type="button" id="ffDel" style="color:var(--red);margin-left:auto" onclick="deleteFund()">Smazat</button></div>
+    </form>
+  </div>
+</div>
 <div class="modal-overlay" id="bondImOverlay" onclick="if(event.target===this)closeBondImport()">
   <div class="modal sheet">
     <div class="sheet-head"><h3>Import a záloha dluhopisů</h3><button class="x" onclick="closeBondImport()" aria-label="Zavřít">✕</button></div>
@@ -1183,6 +1205,11 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
       <div class="b-body" id="incomeBox"></div>
     </div>
 
+    <div class="card" data-tab-of="prehled" id="fundCard">
+      <div class="card-header"><span class="card-title">Podílové fondy</span><div class="b-tools"><button class="btn2 pri" onclick="openFundForm()">Přidat</button></div></div>
+      <div class="b-body" id="fundBox"></div>
+    </div>
+
     <div class="card" data-tab-of="dividendy">
       <div class="card-header">
         <span class="card-title">Historie dividend</span>
@@ -1299,7 +1326,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v15.9';
+const APP_VERSION = 'v16.0';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -4662,7 +4689,9 @@ function bondIncome(list, from, to){   // čisté kupony s datem v (from, to]
 
 // ── Úložiště ──
 let bondsAll = [], bondOpen = null, bondEditId = null, _bondImport = null;
-const bonds = () => bondsAll.filter(b => !b.deleted);
+const allItems = () => bondsAll.filter(b => !b.deleted);
+const bonds = () => allItems().filter(b => b.kind !== 'fund');
+const funds = () => allItems().filter(b => b.kind === 'fund');
 function bNum(v){
   if(v == null || v === '') return null;
   return typeof v === 'number' ? v : Number(String(v).replace(/\s/g, '').replace(/(Kč|%)$/i, '').replace(',', '.'));
@@ -4672,6 +4701,7 @@ function cleanBond(r){
   const id = /^[a-z0-9-]{4,40}$/i.test(r.id || '') ? r.id : 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const updated = Number(r.updated) || 0;
   if(r.deleted) return {id, deleted:true, updated};
+  if(r.kind === 'fund') return cleanFund(r, id, updated);
   const b = {id, updated}, txt = (k, n) => { const v = String(r[k] ?? '').trim().slice(0, n); if(v) b[k] = v; };
   txt('name', 80); txt('isin', 12); txt('issuer', 80); txt('platform', 40);
   if(b.isin) b.isin = b.isin.toUpperCase();
@@ -4709,7 +4739,7 @@ function putBond(b){
   if(i < 0) bondsAll.push(b); else bondsAll[i] = b;
   bondsChanged();
 }
-function bondsChanged(){ storeBonds(); renderBonds(); scheduleBondSync(); }
+function bondsChanged(){ storeBonds(); renderBonds(); renderFunds(); scheduleBondSync(); }
 // Sloučení dvou zařízení: u každého dluhopisu vyhrává novější úprava, smazání se přenáší také
 function mergeBonds(a, b){
   const m = new Map();
@@ -4731,7 +4761,7 @@ async function bondDecrypt(raw){   // ne decodeRemote – ten si značí stav š
 }
 function takeRemoteBonds(remote){
   const merged = mergeBonds(bondsAll, remote);
-  if(bondCanon(merged) !== bondCanon(bondsAll)){ bondsAll = merged; storeBonds(); renderBonds(); }
+  if(bondCanon(merged) !== bondCanon(bondsAll)){ bondsAll = merged; storeBonds(); renderBonds(); renderFunds(); }
 }
 function scheduleBondSync(){ clearTimeout(_bondTimer); _bondTimer = setTimeout(syncBonds, 2500); setBondState(''); }
 function syncBonds(){
@@ -4802,10 +4832,13 @@ function renderIncome(){
   const divUsd = calculateMonthlyDividends().reduce((a, b) => a + b, 0) * 0.85 / 12;
   const cup = bondIncome(bonds(), t, bAddMonths(t, 12)) / 12;
   const div = f.rate ? divUsd * f.rate : null;
+  const fl = funds(), fnd = fl.reduce((a, x) => a + (fundInfo(x).net || 0), 0) / 12;
+  const sum = div == null ? null : div + cup + fnd;
   box.innerHTML = `<div class="b-inc"><span>Dividendy <span class="b-sub">${fmtUSD(divUsd)}</span></span><span>${fmtKc(div)}</span></div>
     <div class="b-inc"><span>Kupony na 12 měsíců dopředu</span><span>${fmtKc(cup)}</span></div>
-    <div class="b-inc t"><span>Celkem měsíčně</span><span>${div == null ? '—' : fmtKc(div + cup)}</span></div>
-    <div class="b-inc" style="padding-top:0"><span class="b-sub">Celkem za rok</span><span class="b-sub">${div == null ? '—' : fmtKc((div + cup) * 12)}</span></div>
+    ${fl.length ? `<div class="b-inc"><span>Fondy <span class="b-sub">podle poslední výplaty</span></span><span>${fmtKc(fnd)}</span></div>` : ''}
+    <div class="b-inc t"><span>Celkem měsíčně</span><span>${sum == null ? '—' : fmtKc(sum)}</span></div>
+    <div class="b-inc" style="padding-top:0"><span class="b-sub">Celkem za rok</span><span class="b-sub">${sum == null ? '—' : fmtKc(sum * 12)}</span></div>
     <div class="b-fx"><label for="fxIn">Kurz USD/CZK</label><input id="fxIn" inputmode="decimal" value="${f.rate ? String(f.rate).replace('.', ',') : ''}" onchange="setFxManual(this.value)">${f.manual ? 'ručně <button class="btn2" onclick="setFxAuto()">Automaticky</button>' : bValidDate(f.date) ? 'z ' + bDate(f.date) : 'stahuje se, nebo ho zadej ručně'}</div>`;
 }
 
@@ -4941,9 +4974,9 @@ function previewBondImport(){
   try{
     let d; try{ d = JSON.parse(raw); }catch(e){ throw new Error('Soubor není platná záloha (JSON).'); }
     const l = Array.isArray(d) ? d : d && d.bonds;
-    if(!Array.isArray(l) || !l.length) throw new Error('V souboru nejsou žádné dluhopisy.');
+    if(!Array.isArray(l) || !l.length) throw new Error('V souboru nejsou žádné dluhopisy ani fondy.');
     _bondImport = l.filter(x => x && !x.deleted).map(cleanBond);
-    const upd = _bondImport.filter(x => bonds().some(b => b.id === x.id)).length;
+    const upd = _bondImport.filter(x => allItems().some(b => b.id === x.id)).length;
     info.textContent = `Nové: ${_bondImport.length - upd}, přepíše se: ${upd}`;
     go.style.display = '';
   }catch(e){ info.textContent = e.message; }
@@ -4957,13 +4990,110 @@ function applyBondImport(){
 }
 function exportBonds(){
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({v:1, bonds:bonds()}, null, 2)], {type:'application/json'}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({v:1, bonds:allItems()}, null, 2)], {type:'application/json'}));
   a.download = 'dluhopisy-' + bToday() + '.json'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+// ── Podílové fondy (ukládají se spolu s dluhopisy, synchronizace stejně šifrovaně) ──
+// Ověřené údaje o výplatách; výnos = jak ho uvádí správce (dividenda / cena PL k rozhodnému dni)
+const FUND_REF = {
+  CZ0008475605: {name:'TOP STOCKS – dividendová třída', manager:'Erste Asset Management', recMD:'04-30', payMD:'06-01', checked:'2026-12-23',
+    src:'erste-am.cz (tisková zpráva 6. 5. 2026, měsíční zpráva fondu)',
+    hist:[
+      {fy:2025, rec:'2026-04-30', pay:'2026-06-01', ps:0.056514, y:7.69},
+      {fy:2024, rec:'2025-04-30', ps:0.08, y:9.76},
+      {fy:2023, rec:'2024-04-30', ps:0.06, y:7.63},
+      {fy:2022, ps:0, y:0},   // ve výpisu správce rok chybí – bez výplaty
+      {fy:2021, rec:'2022-04-29', ps:0.06, y:6.55},
+      {fy:2020, rec:'2021-04-30', ps:0.15, y:25.15}]}
+};
+function cleanFund(r, id, updated){
+  const b = {id, updated, kind:'fund'}, txt = (k, n) => { const v = String(r[k] ?? '').trim().slice(0, n); if(v) b[k] = v; };
+  txt('isin', 12); txt('name', 80); txt('platform', 40);
+  if(b.isin) b.isin = b.isin.toUpperCase();
+  if(!b.name && FUND_REF[b.isin]) b.name = FUND_REF[b.isin].name;
+  const bad = m => { throw new Error((b.name ? b.name + ': ' : '') + m); };
+  if(!b.name) bad('Vyplň název nebo známý ISIN.');
+  const num = (k, label, lo, hi, req) => { const v = bNum(r[k]); if(v == null){ if(req) bad('Vyplň pole ' + label + '.'); return; } if(!isFinite(v) || v < lo || v > hi) bad('Zkontroluj pole ' + label + '.'); b[k] = v; };
+  num('units', 'Počet kusů', 0.0001, 1e12, true); num('nav', 'Cena PL', 0.0001, 1e6); num('divPs', 'Poslední dividenda', 0, 1e5); num('divYield', 'Dividendový výnos', 0, 100);
+  const value = bNum(r.value);
+  if(value != null){ if(!isFinite(value) || value <= 0) bad('Zkontroluj pole Aktuální hodnota.'); b.nav = value / b.units; }
+  if(b.nav == null) bad('Vyplň aktuální hodnotu.');
+  ['divRec', 'divPay', 'navDate'].forEach(k => { if(r[k]){ if(!bValidDate(r[k])) bad('Zkontroluj datum.'); b[k] = r[k]; } });
+  b.navDate = b.navDate || bToday();
+  return b;
+}
+// Poslední známá výplata, tvoje částka a odhad příští
+function fundInfo(f){
+  const ref = FUND_REF[f.isin], last = ref ? ref.hist.find(h => h.ps > 0) : (f.divPs ? {ps:f.divPs, y:f.divYield, rec:f.divRec, pay:f.divPay} : null);
+  const o = {ref, last, value:f.units * f.nav};
+  if(!last) return o;
+  o.gross = f.units * last.ps; o.net = o.gross * (1 - BOND_TAX); o.curY = last.ps / f.nav * 100;
+  const t = bToday(), y = Number(t.slice(0, 4)), md = ref ? ref.payMD : last.pay && last.pay.slice(5), rmd = ref ? ref.recMD : last.rec && last.rec.slice(5);
+  if(md){ let n = y + '-' + md; if(n <= t || (last.pay && n <= last.pay)) n = (y + 1) + '-' + md; o.nextPay = n; o.nextRec = rmd ? n.slice(0, 4) + '-' + rmd : null; }
+  // Po termínu výplaty bez nových údajů upozorni, že je potřeba ověřit
+  o.stale = !!(last.pay && o.nextPay && bD(o.nextPay) - bD(last.pay) > 400 * DAY_MS);
+  return o;
+}
+function renderFunds(){
+  const box = document.getElementById('fundBox'); if(!box) return;
+  const l = funds();
+  if(!l.length){ box.innerHTML = '<div class="b-empty">Přidej podílový fond, aplikace k němu dohledá výplaty dividend.</div>'; renderIncome(); return; }
+  const it = (k, v, sub) => `<div class="d-item"><span class="d-label">${k}</span><span class="d-val">${v}</span>${sub ? `<span class="d-sub">${sub}</span>` : ''}</div>`;
+  box.innerHTML = l.map(f => {
+    const i = fundInfo(f), L = i.last;
+    const hist = i.ref ? `<div class="f-hist">${i.ref.hist.map(h => `<span>${h.fy}</span><span>${h.ps ? bFmt(h.ps, h.ps < 0.1 ? 4 : 2, 'Kč') : 'bez výplaty'}</span><span>${h.ps ? fmtPc(h.y) : ''}</span>`).join('')}</div>` : '';
+    return `<div class="b-item"><div class="b-head" style="cursor:default"><span class="b-name">${escHtml(f.name)}</span><span class="b-num">${fmtKc(i.value)}</span>
+      <span class="b-sub">${bFmt(f.units, 0, 'ks')} × ${bFmt(f.nav, 4, 'Kč')}${f.platform ? ' · ' + escHtml(f.platform) : ''}</span><span class="b-sub r">dividenda ročně<br>${L ? fmtKc(i.net) + ' čistě' : '—'}</span></div>
+      <div class="b-detail"><div class="b-dgrid">
+      ${L ? it('Poslední dividenda', bFmt(L.ps, 6, 'Kč/ks'), (L.pay ? 'vyplaceno ' + bDate(L.pay) : '') + (L.rec ? '<br>rozhodný den ' + bDate(L.rec) : '')) : it('Dividenda', 'neznámá', 'doplň ji v Upravit')}
+      ${L && L.y ? it('Dividendový výnos', fmtPc(L.y), 'podle správce, k rozhodnému dni') : ''}
+      ${L ? it('Výnos z dnešní ceny', fmtPc(i.curY)) : ''}
+      ${L ? it('Tvoje výplata', fmtKc(i.gross) + ' hrubě', fmtKc(i.net) + ' po 15% dani') : ''}
+      ${i.nextPay ? it('Příští výplata (odhad)', bDate(i.nextPay), (i.nextRec ? 'drž PL k ' + bDate(i.nextRec) + '<br>' : '') + 'výše se určí podle výsledku za rok') : ''}
+      ${f.isin ? it('ISIN', escHtml(f.isin)) : ''}
+      </div>${hist}
+      ${i.stale ? '<p class="b-note">⚠️ Termín další výplaty už prošel. Údaje je potřeba ověřit.</p>' : ''}
+      ${i.ref ? `<p class="b-note">Zdroj: ${escHtml(i.ref.src)}, ověřeno ${bDate(i.ref.checked)}. Hodnotu aktualizuj podle banky.</p>` : ''}
+      <div class="row-btns"><button class="btn2" onclick="openFundForm('${f.id}')">Upravit</button></div></div></div>`;
+  }).join('');
+  renderIncome();
+}
+let fundEditId = null;
+function fundIsinHint(v){
+  const r = FUND_REF[String(v).trim().toUpperCase()], el = document.getElementById('ffHint');
+  el.textContent = r ? `Znám: ${r.name} (${r.manager}). Dividendu doplním sám.` : '';
+  if(r){ const n = document.querySelector('#fundForm [name=name]'); if(!n.value) n.value = r.name; }
+}
+function openFundForm(id){
+  fundEditId = id || null;
+  const f = document.getElementById('fundForm'), b = bondsAll.find(x => x.id === id);
+  f.reset();
+  if(b){ for(const el of f.elements) if(el.name && b[el.name] != null) el.value = typeof b[el.name] === 'number' ? String(b[el.name]).replace('.', ',') : b[el.name];
+    f.elements.value.value = String(Math.round(b.units * b.nav * 100) / 100).replace('.', ','); }
+  document.getElementById('ffTitle').textContent = b ? 'Upravit fond' : 'Přidat fond';
+  document.getElementById('ffDel').style.display = b ? '' : 'none';
+  document.getElementById('ffErr').textContent = '';
+  fundIsinHint(b ? b.isin || '' : '');
+  document.getElementById('fundOverlay').classList.add('open');
+}
+function closeFundForm(){ document.getElementById('fundOverlay').classList.remove('open'); }
+function saveFundForm(e){
+  e.preventDefault();
+  const r = Object.fromEntries(new FormData(e.target)); r.kind = 'fund';
+  try{ const old = bondsAll.find(x => x.id === fundEditId); if(old) r.id = old.id; putBond(cleanFund(r, r.id || 'f' + Date.now().toString(36), 0)); closeFundForm(); toast('Fond uložen'); }
+  catch(err){ document.getElementById('ffErr').textContent = err.message; }
+}
+function deleteFund(){
+  const b = bondsAll.find(x => x.id === fundEditId);
+  if(!b || !confirm('Smazat ' + b.name + '?')) return;
+  putBond({id:b.id, deleted:true}); closeFundForm();
+}
+
 loadBonds();
 renderBonds();
+renderFunds();
 setTimeout(refreshFx, 1500);
 setTimeout(syncBonds, 2200);
 setInterval(() => { if(!document.hidden) syncBonds(); }, 60000);
