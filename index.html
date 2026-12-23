@@ -228,6 +228,12 @@ canvas.small-chart{width:100%!important;height:100%!important}
   z-index:100;align-items:center;justify-content:center;
 }
 .modal-overlay.open{display:flex}
+.o-row{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 7em 9em;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+.o-row input,.o-row select{min-height:38px;font-size:.7rem;width:100%;min-width:0}
+.o-name{font-size:.72rem;font-weight:600}.o-name small{display:block;font-weight:400;color:var(--muted);font-size:.58rem}
+.o-date{display:flex;flex-direction:column;font-size:.56rem;color:var(--muted);gap:2px}
+.o-per{grid-column:1/-1;font-size:.58rem;color:var(--muted);text-align:right}.o-per:empty{display:none}
+@media(max-width:520px){.o-row{grid-template-columns:1fr 1fr}.o-name{grid-column:1/-1}}
 .f-hist{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;font-family:var(--font-mono);font-size:.62rem;padding:6px 12px;color:var(--muted)}
 .f-hist span:nth-child(3n+2){text-align:right}
 .modal{
@@ -1205,6 +1211,11 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
       <div class="b-body" id="incomeBox"></div>
     </div>
 
+    <div class="card" data-tab-of="prehled" id="otherCard">
+      <div class="card-header"><span class="card-title">Další příjmy</span><span class="b-sub">čistě za rok</span></div>
+      <div class="b-body" id="otherBox"></div>
+    </div>
+
     <div class="card" data-tab-of="prehled" id="fundCard">
       <div class="card-header"><span class="card-title">Podílové fondy</span><div class="b-tools"><button class="btn2 pri" onclick="openFundForm()">Přidat</button></div></div>
       <div class="b-body" id="fundBox"></div>
@@ -1326,7 +1337,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v16.0';
+const APP_VERSION = 'v16.1';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -4690,8 +4701,9 @@ function bondIncome(list, from, to){   // čisté kupony s datem v (from, to]
 // ── Úložiště ──
 let bondsAll = [], bondOpen = null, bondEditId = null, _bondImport = null;
 const allItems = () => bondsAll.filter(b => !b.deleted);
-const bonds = () => allItems().filter(b => b.kind !== 'fund');
+const bonds = () => allItems().filter(b => !b.kind);
 const funds = () => allItems().filter(b => b.kind === 'fund');
+const incs = () => allItems().filter(b => b.kind === 'inc');
 function bNum(v){
   if(v == null || v === '') return null;
   return typeof v === 'number' ? v : Number(String(v).replace(/\s/g, '').replace(/(Kč|%)$/i, '').replace(',', '.'));
@@ -4702,6 +4714,7 @@ function cleanBond(r){
   const updated = Number(r.updated) || 0;
   if(r.deleted) return {id, deleted:true, updated};
   if(r.kind === 'fund') return cleanFund(r, id, updated);
+  if(r.kind === 'inc') return cleanInc(r, id, updated);
   const b = {id, updated}, txt = (k, n) => { const v = String(r[k] ?? '').trim().slice(0, n); if(v) b[k] = v; };
   txt('name', 80); txt('isin', 12); txt('issuer', 80); txt('platform', 40);
   if(b.isin) b.isin = b.isin.toUpperCase();
@@ -4739,7 +4752,7 @@ function putBond(b){
   if(i < 0) bondsAll.push(b); else bondsAll[i] = b;
   bondsChanged();
 }
-function bondsChanged(){ storeBonds(); renderBonds(); renderFunds(); scheduleBondSync(); }
+function bondsChanged(){ storeBonds(); renderBonds(); renderFunds(); renderOther(); scheduleBondSync(); }
 // Sloučení dvou zařízení: u každého dluhopisu vyhrává novější úprava, smazání se přenáší také
 function mergeBonds(a, b){
   const m = new Map();
@@ -4761,7 +4774,7 @@ async function bondDecrypt(raw){   // ne decodeRemote – ten si značí stav š
 }
 function takeRemoteBonds(remote){
   const merged = mergeBonds(bondsAll, remote);
-  if(bondCanon(merged) !== bondCanon(bondsAll)){ bondsAll = merged; storeBonds(); renderBonds(); renderFunds(); }
+  if(bondCanon(merged) !== bondCanon(bondsAll)){ bondsAll = merged; storeBonds(); renderBonds(); renderFunds(); renderOther(); }
 }
 function scheduleBondSync(){ clearTimeout(_bondTimer); _bondTimer = setTimeout(syncBonds, 2500); setBondState(''); }
 function syncBonds(){
@@ -4833,10 +4846,12 @@ function renderIncome(){
   const cup = bondIncome(bonds(), t, bAddMonths(t, 12)) / 12;
   const div = f.rate ? divUsd * f.rate : null;
   const fl = funds(), fnd = fl.reduce((a, x) => a + (fundInfo(x).net || 0), 0) / 12;
-  const sum = div == null ? null : div + cup + fnd;
+  const oth = incs().reduce((a, x) => a + (x.amount || 0), 0) / 12;
+  const sum = div == null ? null : div + cup + fnd + oth;
   box.innerHTML = `<div class="b-inc"><span>Dividendy <span class="b-sub">${fmtUSD(divUsd)}</span></span><span>${fmtKc(div)}</span></div>
     <div class="b-inc"><span>Kupony na 12 měsíců dopředu</span><span>${fmtKc(cup)}</span></div>
     ${fl.length ? `<div class="b-inc"><span>Fondy <span class="b-sub">podle poslední výplaty</span></span><span>${fmtKc(fnd)}</span></div>` : ''}
+    ${oth ? `<div class="b-inc"><span>Další příjmy <span class="b-sub">FVE, pacht, družstvo</span></span><span>${fmtKc(oth)}</span></div>` : ''}
     <div class="b-inc t"><span>Celkem měsíčně</span><span>${sum == null ? '—' : fmtKc(sum)}</span></div>
     <div class="b-inc" style="padding-top:0"><span class="b-sub">Celkem za rok</span><span class="b-sub">${sum == null ? '—' : fmtKc(sum * 12)}</span></div>
     <div class="b-fx"><label for="fxIn">Kurz USD/CZK</label><input id="fxIn" inputmode="decimal" value="${f.rate ? String(f.rate).replace('.', ',') : ''}" onchange="setFxManual(this.value)">${f.manual ? 'ručně <button class="btn2" onclick="setFxAuto()">Automaticky</button>' : bValidDate(f.date) ? 'z ' + bDate(f.date) : 'stahuje se, nebo ho zadej ručně'}</div>`;
@@ -4997,17 +5012,17 @@ function exportBonds(){
 
 // ── Podílové fondy (ukládají se spolu s dluhopisy, synchronizace stejně šifrovaně) ──
 // Ověřené údaje o výplatách; výnos = jak ho uvádí správce (dividenda / cena PL k rozhodnému dni)
-const FUND_REF = {
-  CZ0008475605: {name:'TOP STOCKS – dividendová třída', manager:'Erste Asset Management', recMD:'04-30', payMD:'06-01', checked:'2026-12-23',
-    src:'erste-am.cz (tisková zpráva 6. 5. 2026, měsíční zpráva fondu)',
-    hist:[
-      {fy:2025, rec:'2026-04-30', pay:'2026-06-01', ps:0.056514, y:7.69},
-      {fy:2024, rec:'2025-04-30', ps:0.08, y:9.76},
-      {fy:2023, rec:'2024-04-30', ps:0.06, y:7.63},
-      {fy:2022, ps:0, y:0},   // ve výpisu správce rok chybí – bez výplaty
-      {fy:2021, rec:'2022-04-29', ps:0.06, y:6.55},
-      {fy:2020, rec:'2021-04-30', ps:0.15, y:25.15}]}
-};
+// Údaje o fondech: funds.json v repozitáři (aktualizuje ho měsíční naplánovaná úloha), záloha níže
+let FUND_REF = {"CZ0008475605": {"name": "TOP STOCKS – dividendová třída", "manager": "Erste Asset Management", "recMD": "04-30", "payMD": "06-01", "checked": "2026-12-23", "src": "erste-am.cz (tisková zpráva 6. 5. 2026, měsíční zpráva fondu)", "nav": 0.7921, "navDate": "2026-12-17", "hist": [{"fy": 2025, "rec": "2026-04-30", "pay": "2026-06-01", "ps": 0.056514, "y": 7.69}, {"fy": 2024, "rec": "2025-04-30", "ps": 0.08, "y": 9.76}, {"fy": 2023, "rec": "2024-04-30", "ps": 0.056059, "y": 7.63}, {"fy": 2022, "ps": 0, "y": 0, "note": "záporný výsledek hospodaření"}, {"fy": 2021, "rec": "2022-04-29", "ps": 0.06, "y": 6.55}, {"fy": 2020, "rec": "2021-04-30", "ps": 0.15, "y": 25.15}]}};
+async function loadFundFeed(){
+  try{
+    const r = await fetch('./funds.json?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    const d = await r.json();
+    if(d && d.funds && typeof d.funds === 'object') FUND_REF = {...FUND_REF, ...d.funds};
+    renderFunds();
+  }catch(e){}
+}
 function cleanFund(r, id, updated){
   const b = {id, updated, kind:'fund'}, txt = (k, n) => { const v = String(r[k] ?? '').trim().slice(0, n); if(v) b[k] = v; };
   txt('isin', 12); txt('name', 80); txt('platform', 40);
@@ -5027,9 +5042,11 @@ function cleanFund(r, id, updated){
 // Poslední známá výplata, tvoje částka a odhad příští
 function fundInfo(f){
   const ref = FUND_REF[f.isin], last = ref ? ref.hist.find(h => h.ps > 0) : (f.divPs ? {ps:f.divPs, y:f.divYield, rec:f.divRec, pay:f.divPay} : null);
-  const o = {ref, last, value:f.units * f.nav};
+  const feedNav = ref && ref.nav > 0 && bValidDate(ref.navDate) && ref.navDate > (f.navDate || '') ? ref.nav : null;
+  const nav = feedNav || f.nav, navDate = feedNav ? ref.navDate : f.navDate;
+  const o = {ref, last, nav, navDate, auto:!!feedNav, value:f.units * nav};
   if(!last) return o;
-  o.gross = f.units * last.ps; o.net = o.gross * (1 - BOND_TAX); o.curY = last.ps / f.nav * 100;
+  o.gross = f.units * last.ps; o.net = o.gross * (1 - BOND_TAX); o.curY = last.ps / nav * 100;
   const t = bToday(), y = Number(t.slice(0, 4)), md = ref ? ref.payMD : last.pay && last.pay.slice(5), rmd = ref ? ref.recMD : last.rec && last.rec.slice(5);
   if(md){ let n = y + '-' + md; if(n <= t || (last.pay && n <= last.pay)) n = (y + 1) + '-' + md; o.nextPay = n; o.nextRec = rmd ? n.slice(0, 4) + '-' + rmd : null; }
   // Po termínu výplaty bez nových údajů upozorni, že je potřeba ověřit
@@ -5043,9 +5060,9 @@ function renderFunds(){
   const it = (k, v, sub) => `<div class="d-item"><span class="d-label">${k}</span><span class="d-val">${v}</span>${sub ? `<span class="d-sub">${sub}</span>` : ''}</div>`;
   box.innerHTML = l.map(f => {
     const i = fundInfo(f), L = i.last;
-    const hist = i.ref ? `<div class="f-hist">${i.ref.hist.map(h => `<span>${h.fy}</span><span>${h.ps ? bFmt(h.ps, h.ps < 0.1 ? 4 : 2, 'Kč') : 'bez výplaty'}</span><span>${h.ps ? fmtPc(h.y) : ''}</span>`).join('')}</div>` : '';
+    const hist = i.ref ? `<div class="f-hist">${i.ref.hist.map(h => `<span>${h.fy}</span><span>${h.ps ? bFmt(h.ps, h.ps < 0.1 ? 4 : 2, 'Kč') : 'bez výplaty' + (h.note ? ' (' + escHtml(h.note) + ')' : '')}</span><span>${h.ps ? fmtPc(h.y) : ''}</span>`).join('')}</div>` : '';
     return `<div class="b-item"><div class="b-head" style="cursor:default"><span class="b-name">${escHtml(f.name)}</span><span class="b-num">${fmtKc(i.value)}</span>
-      <span class="b-sub">${bFmt(f.units, 0, 'ks')} × ${bFmt(f.nav, 4, 'Kč')}${f.platform ? ' · ' + escHtml(f.platform) : ''}</span><span class="b-sub r">dividenda ročně<br>${L ? fmtKc(i.net) + ' čistě' : '—'}</span></div>
+      <span class="b-sub">${bFmt(f.units, 0, 'ks')} × ${bFmt(i.nav, 4, 'Kč')}${i.navDate ? ' k ' + bDate(i.navDate) : ''}${f.platform ? ' · ' + escHtml(f.platform) : ''}</span><span class="b-sub r">dividenda ročně<br>${L ? fmtKc(i.net) + ' čistě' : '—'}</span></div>
       <div class="b-detail"><div class="b-dgrid">
       ${L ? it('Poslední dividenda', bFmt(L.ps, 6, 'Kč/ks'), (L.pay ? 'vyplaceno ' + bDate(L.pay) : '') + (L.rec ? '<br>rozhodný den ' + bDate(L.rec) : '')) : it('Dividenda', 'neznámá', 'doplň ji v Upravit')}
       ${L && L.y ? it('Dividendový výnos', fmtPc(L.y), 'podle správce, k rozhodnému dni') : ''}
@@ -5055,7 +5072,7 @@ function renderFunds(){
       ${f.isin ? it('ISIN', escHtml(f.isin)) : ''}
       </div>${hist}
       ${i.stale ? '<p class="b-note">⚠️ Termín další výplaty už prošel. Údaje je potřeba ověřit.</p>' : ''}
-      ${i.ref ? `<p class="b-note">Zdroj: ${escHtml(i.ref.src)}, ověřeno ${bDate(i.ref.checked)}. Hodnotu aktualizuj podle banky.</p>` : ''}
+      ${i.ref ? `<p class="b-note">Zdroj: ${escHtml(i.ref.src)}, ověřeno ${bDate(i.ref.checked)}. Cena PL se aktualizuje jednou měsíčně, přesnější můžeš zadat v Upravit.</p>` : ''}
       <div class="row-btns"><button class="btn2" onclick="openFundForm('${f.id}')">Upravit</button></div></div></div>`;
   }).join('');
   renderIncome();
@@ -5071,7 +5088,7 @@ function openFundForm(id){
   const f = document.getElementById('fundForm'), b = bondsAll.find(x => x.id === id);
   f.reset();
   if(b){ for(const el of f.elements) if(el.name && b[el.name] != null) el.value = typeof b[el.name] === 'number' ? String(b[el.name]).replace('.', ',') : b[el.name];
-    f.elements.value.value = String(Math.round(b.units * b.nav * 100) / 100).replace('.', ','); }
+    f.elements.value.value = String(Math.round(fundInfo(b).value * 100) / 100).replace('.', ','); }
   document.getElementById('ffTitle').textContent = b ? 'Upravit fond' : 'Přidat fond';
   document.getElementById('ffDel').style.display = b ? '' : 'none';
   document.getElementById('ffErr').textContent = '';
@@ -5091,9 +5108,47 @@ function deleteFund(){
   putBond({id:b.id, deleted:true}); closeFundForm();
 }
 
+// ── Další příjmy (FVE, pachtovné, družstvo) – ručně zadané částky, synchronizují se s dluhopisy ──
+const OTHER_INC = [{id:'inc-fve', name:'FVE', hint:'prodej elektřiny / úspora'}, {id:'inc-pacht', name:'Pachtovné', hint:'pacht pozemků'}, {id:'inc-druzstvo', name:'Výnos z družstva', hint:'podíl na zisku'}];
+const INC_FREQ = {12:'měsíčně', 4:'čtvrtletně', 2:'pololetně', 1:'ročně'};
+function cleanInc(r, id, updated){
+  const b = {id, updated, kind:'inc'}, name = String(r.name || '').trim().slice(0, 60);
+  b.name = name || (OTHER_INC.find(x => x.id === id) || {}).name || 'Příjem';
+  const a = bNum(r.amount);
+  if(a != null){ if(!isFinite(a) || a < 0 || a > 1e9) throw new Error(b.name + ': zkontroluj částku.'); b.amount = a; }
+  b.freq = Number(r.freq || 1); if(!(b.freq in INC_FREQ)) b.freq = 1;
+  if(r.payDate){ if(!bValidDate(r.payDate)) throw new Error(b.name + ': zkontroluj datum.'); b.payDate = r.payDate; }
+  const note = String(r.note || '').trim().slice(0, 80); if(note) b.note = note;
+  return b;
+}
+function renderOther(){
+  const box = document.getElementById('otherBox'); if(!box) return;
+  const have = incs(), rows = [...OTHER_INC.map(p => have.find(x => x.id === p.id) || {id:p.id, name:p.name}), ...have.filter(x => !OTHER_INC.some(p => p.id === x.id))];
+  box.innerHTML = rows.map(r => {
+    const p = OTHER_INC.find(x => x.id === r.id) || {};
+    return `<div class="o-row" data-o="${r.id}">
+      <span class="o-name">${escHtml(r.name)}<small>${escHtml(p.hint || '')}</small></span>
+      <input class="o-amt" inputmode="decimal" placeholder="Kč za rok" aria-label="${escHtml(r.name)} – Kč za rok" value="${r.amount != null ? String(r.amount).replace('.', ',') : ''}" onchange="saveOther(this)">
+      <select aria-label="Výplata" onchange="saveOther(this)">${Object.entries(INC_FREQ).map(([k, v]) => `<option value="${k}"${Number(k) === (r.freq || 1) ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      <label class="o-date">příští výplata<input type="date" value="${r.payDate || ''}" onchange="saveOther(this)"></label>
+      <span class="o-per">${r.amount ? fmtKc(r.amount / (r.freq || 1)) + ' / výplata' : ''}</span></div>`;
+  }).join('') + '<p class="b-note">Zadej čistou částku za rok, frekvenci a datum příští výplaty. Prázdné řádky se nepočítají.</p>';
+  renderIncome();
+}
+function saveOther(el){
+  const row = el.closest('.o-row'), id = row.dataset.o, [amt, freq, date] = row.querySelectorAll('input.o-amt, select, input[type=date]');
+  const old = bondsAll.find(x => x.id === id && !x.deleted);
+  try{
+    const b = cleanInc({name:old ? old.name : '', amount:amt.value, freq:freq.value, payDate:date.value, note:old && old.note}, id, 0);
+    putBond(b);
+  }catch(e){ toast(e.message); }
+}
+
 loadBonds();
 renderBonds();
 renderFunds();
+loadFundFeed();
+renderOther();
 setTimeout(refreshFx, 1500);
 setTimeout(syncBonds, 2200);
 setInterval(() => { if(!document.hidden) syncBonds(); }, 60000);

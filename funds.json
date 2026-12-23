@@ -1,0 +1,54 @@
+{
+ "updated": "2026-12-23",
+ "funds": {
+  "CZ0008475605": {
+   "name": "TOP STOCKS – dividendová třída",
+   "manager": "Erste Asset Management",
+   "recMD": "04-30",
+   "payMD": "06-01",
+   "checked": "2026-12-23",
+   "src": "erste-am.cz (tisková zpráva 6. 5. 2026, měsíční zpráva fondu)",
+   "nav": 0.7921,
+   "navDate": "2026-12-17",
+   "hist": [
+    {
+     "fy": 2025,
+     "rec": "2026-04-30",
+     "pay": "2026-06-01",
+     "ps": 0.056514,
+     "y": 7.69
+    },
+    {
+     "fy": 2024,
+     "rec": "2025-04-30",
+     "ps": 0.08,
+     "y": 9.76
+    },
+    {
+     "fy": 2023,
+     "rec": "2024-04-30",
+     "ps": 0.056059,
+     "y": 7.63
+    },
+    {
+     "fy": 2022,
+     "ps": 0,
+     "y": 0,
+     "note": "záporný výsledek hospodaření"
+    },
+    {
+     "fy": 2021,
+     "rec": "2022-04-29",
+     "ps": 0.06,
+     "y": 6.55
+    },
+    {
+     "fy": 2020,
+     "rec": "2021-04-30",
+     "ps": 0.15,
+     "y": 25.15
+    }
+   ]
+  }
+ }
+}
