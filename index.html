@@ -1030,6 +1030,9 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
       <label>Poslední dividenda (Kč/ks, vyplácená)<input name="divPs" inputmode="decimal"></label>
       <label>Dividendový výnos (%)<input name="divYield" inputmode="decimal"></label>
       <label>Rozhodný den<input name="divRec" type="date"></label>
+      <h4>Poslední výplata na tvůj účet</h4>
+      <label>Přijato (Kč)<input name="paidLast" inputmode="decimal"></label>
+      <label>Dne<input name="paidDate" type="date"></label>
       <label>Den výplaty<input name="divPay" type="date"></label>
       <div class="w err-msg" id="ffErr" role="alert"></div>
       <div class="w row-btns"><button class="btn2 pri" type="submit">Uložit</button><button class="btn2" type="button" onclick="closeFundForm()">Zrušit</button><button class="btn2" type="button" id="ffDel" style="color:var(--red);margin-left:auto" onclick="deleteFund()">Smazat</button></div>
@@ -1335,7 +1338,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v16.3';
+const APP_VERSION = 'v16.4';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -5029,11 +5032,11 @@ function cleanFund(r, id, updated){
   const bad = m => { throw new Error((b.name ? b.name + ': ' : '') + m); };
   if(!b.name) bad('Vyplň název nebo známý ISIN.');
   const num = (k, label, lo, hi, req) => { const v = bNum(r[k]); if(v == null){ if(req) bad('Vyplň pole ' + label + '.'); return; } if(!isFinite(v) || v < lo || v > hi) bad('Zkontroluj pole ' + label + '.'); b[k] = v; };
-  num('units', 'Počet kusů', 0.0001, 1e12, true); num('nav', 'Cena PL', 0.0001, 1e6); num('divPs', 'Poslední dividenda', 0, 1e5); num('divYield', 'Dividendový výnos', 0, 100);
+  num('units', 'Počet kusů', 0.0001, 1e12, true); num('nav', 'Cena PL', 0.0001, 1e6); num('divPs', 'Poslední dividenda', 0, 1e5); num('paidLast', 'Skutečně přijato', 0, 1e9); num('divYield', 'Dividendový výnos', 0, 100);
   const value = bNum(r.value);
   if(value != null){ if(!isFinite(value) || value <= 0) bad('Zkontroluj pole Aktuální hodnota.'); b.nav = value / b.units; }
   if(b.nav == null) bad('Vyplň aktuální hodnotu.');
-  ['divRec', 'divPay', 'navDate'].forEach(k => { if(r[k]){ if(!bValidDate(r[k])) bad('Zkontroluj datum.'); b[k] = r[k]; } });
+  ['divRec', 'divPay', 'navDate', 'paidDate'].forEach(k => { if(r[k]){ if(!bValidDate(r[k])) bad('Zkontroluj datum.'); b[k] = r[k]; } });
   b.navDate = b.navDate || bToday();
   return b;
 }
@@ -5067,8 +5070,9 @@ function renderFunds(){
       ${L ? '' : it('Dividenda', 'neznámá', 'doplň ji v Upravit')}
       ${L && L.y ? it('Dividendový výnos', fmtPc(L.y), 'podle správce, k rozhodnému dni') : ''}
       ${L ? it('Výnos z dnešní ceny', fmtPc(i.curY)) : ''}
-      ${L ? it('Tvoje výplata (odhad)', fmtKc(i.net), 'při dnešním počtu kusů, daň už je v částce') : ''}
-      ${i.nextPay ? it('Příští výplata (odhad)', bDate(i.nextPay), (i.nextRec ? 'drž PL k ' + bDate(i.nextRec) + '<br>' : '') + 'výše se určí podle výsledku za rok') : ''}
+      ${f.paidLast ? it('Poslední výplata na účet', fmtKc(f.paidLast), f.paidDate ? bDate(f.paidDate) : '') : ''}
+      ${L ? it('Příští výplata (odhad)', fmtKc(i.net), 'při dnešním počtu kusů a stejné dividendě') : ''}
+      ${i.nextPay ? it('Termín příští výplaty', bDate(i.nextPay), (i.nextRec ? 'drž PL k ' + bDate(i.nextRec) + '<br>' : '') + 'výše se určí podle výsledku za rok') : ''}
       ${f.isin ? it('ISIN', escHtml(f.isin)) : ''}
       </div>${hist}
       ${i.stale ? '<p class="b-note">⚠️ Termín další výplaty už prošel. Údaje je potřeba ověřit.</p>' : ''}
