@@ -228,12 +228,14 @@ canvas.small-chart{width:100%!important;height:100%!important}
   z-index:100;align-items:center;justify-content:center;
 }
 .modal-overlay.open{display:flex}
-.o-row{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 7em 9em;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
-.o-row input,.o-row select{min-height:38px;font-size:.7rem;width:100%;min-width:0}
-.o-name{font-size:.72rem;font-weight:600}.o-name small{display:block;font-weight:400;color:var(--muted);font-size:.58rem}
-.o-date{display:flex;flex-direction:column;font-size:.56rem;color:var(--muted);gap:2px}
-.o-per{grid-column:1/-1;font-size:.58rem;color:var(--muted);text-align:right}.o-per:empty{display:none}
-@media(max-width:520px){.o-row{grid-template-columns:1fr 1fr}.o-name{grid-column:1/-1}}
+.o-box{padding-top:0}
+.o-head{display:flex;justify-content:space-between;font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 0 4px;border-top:1px solid var(--border)}
+.o-row{display:grid;grid-template-columns:minmax(0,1fr) 7em auto 6.6em;gap:6px;align-items:center;padding:3px 0}
+.o-name{font-size:.68rem}
+.o-row input,.o-row select{min-height:36px;width:100%;min-width:0;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.o-row input{font-size:.8rem;text-align:right}
+.o-row select{font-size:.62rem;padding:4px}
+.o-kc{font-size:.6rem;color:var(--muted)}
 .f-hist{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;font-family:var(--font-mono);font-size:.62rem;padding:6px 12px;color:var(--muted)}
 .f-hist span:nth-child(3n+2){text-align:right}
 .modal{
@@ -1209,11 +1211,7 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
     <div class="card" data-tab-of="prehled" id="incomeCard">
       <div class="card-header"><span class="card-title">Společný příjem (čistý)</span><span class="b-sub">měsíční průměr</span></div>
       <div class="b-body" id="incomeBox"></div>
-    </div>
-
-    <div class="card" data-tab-of="prehled" id="otherCard">
-      <div class="card-header"><span class="card-title">Další příjmy</span><span class="b-sub">čistě za rok</span></div>
-      <div class="b-body" id="otherBox"></div>
+      <div class="b-body o-box" id="otherBox"></div>
     </div>
 
     <div class="card" data-tab-of="prehled" id="fundCard">
@@ -1337,7 +1335,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v16.2';
+const APP_VERSION = 'v16.3';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -5046,7 +5044,8 @@ function fundInfo(f){
   const nav = feedNav || f.nav, navDate = feedNav ? ref.navDate : f.navDate;
   const o = {ref, last, nav, navDate, auto:!!feedNav, value:f.units * nav};
   if(!last) return o;
-  o.gross = f.units * last.ps; o.net = o.gross;   // fond daní zisk sám, na účet přijde celá částka na PL (ověřeno podle skutečné výplaty 2026) o.curY = last.ps / nav * 100;
+  // fond daní zisk sám, na účet přijde celá částka na PL (ověřeno podle skutečné výplaty 2026)
+  o.gross = f.units * last.ps; o.net = o.gross; o.curY = last.ps / nav * 100;
   const t = bToday(), y = Number(t.slice(0, 4)), md = ref ? ref.payMD : last.pay && last.pay.slice(5), rmd = ref ? ref.recMD : last.rec && last.rec.slice(5);
   if(md){ let n = y + '-' + md; if(n <= t || (last.pay && n <= last.pay)) n = (y + 1) + '-' + md; o.nextPay = n; o.nextRec = rmd ? n.slice(0, 4) + '-' + rmd : null; }
   // Po termínu výplaty bez nových údajů upozorni, že je potřeba ověřit
@@ -5125,22 +5124,18 @@ function cleanInc(r, id, updated){
 function renderOther(){
   const box = document.getElementById('otherBox'); if(!box) return;
   const have = incs(), rows = [...OTHER_INC.map(p => have.find(x => x.id === p.id) || {id:p.id, name:p.name}), ...have.filter(x => !OTHER_INC.some(p => p.id === x.id))];
-  box.innerHTML = rows.map(r => {
-    const p = OTHER_INC.find(x => x.id === r.id) || {};
-    return `<div class="o-row" data-o="${r.id}">
-      <span class="o-name">${escHtml(r.name)}<small>${escHtml(p.hint || '')}</small></span>
-      <input class="o-amt" inputmode="decimal" placeholder="Kč za rok" aria-label="${escHtml(r.name)} – Kč za rok" value="${r.amount != null ? String(r.amount).replace('.', ',') : ''}" onchange="saveOther(this)">
-      <select aria-label="Výplata" onchange="saveOther(this)">${Object.entries(INC_FREQ).map(([k, v]) => `<option value="${k}"${Number(k) === (r.freq || 1) ? ' selected' : ''}>${v}</option>`).join('')}</select>
-      <label class="o-date">příští výplata<input type="date" value="${r.payDate || ''}" onchange="saveOther(this)"></label>
-      <span class="o-per">${r.amount ? fmtKc(r.amount / (r.freq || 1)) + ' / výplata' : ''}</span></div>`;
-  }).join('') + '<p class="b-note">Zadej čistou částku za rok, frekvenci a datum příští výplaty. Prázdné řádky se nepočítají.</p>';
+  box.innerHTML = '<div class="o-head"><span>Další příjmy</span><span>čistě za rok</span></div>' + rows.map(r => `<div class="o-row" data-o="${r.id}">
+      <span class="o-name">${escHtml(r.name)}</span>
+      <input class="o-amt" inputmode="decimal" placeholder="—" aria-label="${escHtml(r.name)}, Kč za rok" value="${r.amount != null ? Number(r.amount).toLocaleString('cs-CZ') : ''}" onchange="saveOther(this)">
+      <span class="o-kc">Kč</span>
+      <select aria-label="Jak často" onchange="saveOther(this)">${Object.entries(INC_FREQ).map(([k, v]) => `<option value="${k}"${Number(k) === (r.freq || 1) ? ' selected' : ''}>${v}</option>`).join('')}</select></div>`).join('');
   renderIncome();
 }
 function saveOther(el){
-  const row = el.closest('.o-row'), id = row.dataset.o, [amt, freq, date] = row.querySelectorAll('input.o-amt, select, input[type=date]');
+  const row = el.closest('.o-row'), id = row.dataset.o, amt = row.querySelector('.o-amt'), freq = row.querySelector('select');
   const old = bondsAll.find(x => x.id === id && !x.deleted);
   try{
-    const b = cleanInc({name:old ? old.name : '', amount:amt.value, freq:freq.value, payDate:date.value, note:old && old.note}, id, 0);
+    const b = cleanInc({name:old ? old.name : '', amount:amt.value, freq:freq.value, payDate:old && old.payDate, note:old && old.note}, id, 0);
     putBond(b);
   }catch(e){ toast(e.message); }
 }
