@@ -236,6 +236,10 @@ canvas.small-chart{width:100%!important;height:100%!important}
 .o-row input{font-size:.8rem;text-align:right}
 .o-row select{font-size:.62rem;padding:4px}
 .o-kc{font-size:.6rem;color:var(--muted)}
+.f-val{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}
+.f-val label{display:flex;align-items:center;gap:6px;font-size:.62rem;color:var(--muted)}
+.f-val input{width:9em;min-height:36px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.85rem;text-align:right}
+.f-val small{font-size:.58rem;color:var(--muted)}
 .f-hist{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;font-family:var(--font-mono);font-size:.62rem;padding:6px 12px;color:var(--muted)}
 .f-hist span:nth-child(3n+2){text-align:right}
 .modal{
@@ -1338,7 +1342,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v16.5';
+const APP_VERSION = 'v16.6';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -5065,6 +5069,7 @@ function renderFunds(){
     const hist = i.ref ? `<div class="f-hist">${i.ref.hist.map(h => `<span>${h.fy}</span><span>${h.ps ? bFmt(h.ps, h.ps < 0.1 ? 4 : 2, 'Kč') : 'bez výplaty' + (h.note ? ' (' + escHtml(h.note) + ')' : '')}</span><span>${h.ps ? fmtPc(h.y) : ''}</span>`).join('')}</div>` : '';
     return `<div class="b-item"><div class="b-head" style="cursor:default"><span class="b-name">${escHtml(f.name)}</span><span class="b-num">${fmtKc(i.value)}</span>
       <span class="b-sub">${bFmt(f.units, 0, 'ks')} × ${bFmt(i.nav, 4, 'Kč')}${i.navDate ? ' k ' + bDate(i.navDate) : ''}${f.platform ? ' · ' + escHtml(f.platform) : ''}</span><span class="b-sub r">dividenda ročně<br>${i.net ? fmtKc(i.net) + ' čistě' : '—'}</span></div>
+      <div class="f-val"><label>Hodnota podle banky<input inputmode="decimal" value="${Math.round(i.value * 100) / 100}" onchange="const v=this.value;setTimeout(()=>setFundValue('${f.id}', v))"><span>Kč</span></label><small>${i.navDate ? 'k ' + bDate(i.navDate) : ''}${i.auto ? ' · automaticky' : ''}</small></div>
       <div class="b-detail"><div class="b-dgrid">
       ${L ? it('Poslední dividenda', bFmt(L.ps, 6, 'Kč/ks'), (L.pay ? 'vyplaceno ' + bDate(L.pay) : '') + (L.rec ? '<br>rozhodný den ' + bDate(L.rec) : '')) : ''}
       ${L ? '' : it('Dividenda', 'neznámá', 'doplň ji v Upravit')}
@@ -5106,6 +5111,14 @@ function saveFundForm(e){
   try{ const old = bondsAll.find(x => x.id === fundEditId); if(old) r.id = old.id; putBond(cleanFund(r, r.id || 'f' + Date.now().toString(36), 0)); closeFundForm(); toast('Fond uložen'); }
   catch(err){ document.getElementById('ffErr').textContent = err.message; }
 }
+// Rychlé přepsání hodnoty podle banky (George) – cena PL se dopočítá, datum dnešní
+function setFundValue(id, v){
+  const b = bondsAll.find(x => x.id === id && !x.deleted); if(!b) return;
+  const val = bNum(v);
+  if(!(val > 0)){ toast('Zadej hodnotu v Kč'); renderFunds(); return; }
+  try{ putBond(cleanFund({...b, value:val, navDate:bToday()}, b.id, 0)); toast('Hodnota fondu uložena'); }
+  catch(e){ toast(e.message); }
+}
 function deleteFund(){
   const b = bondsAll.find(x => x.id === fundEditId);
   if(!b || !confirm('Smazat ' + b.name + '?')) return;
@@ -5130,9 +5143,9 @@ function renderOther(){
   const have = incs(), rows = [...OTHER_INC.map(p => have.find(x => x.id === p.id) || {id:p.id, name:p.name}), ...have.filter(x => !OTHER_INC.some(p => p.id === x.id))];
   box.innerHTML = '<div class="o-head"><span>Další příjmy</span><span>čistě za rok</span></div>' + rows.map(r => `<div class="o-row" data-o="${r.id}">
       <span class="o-name">${escHtml(r.name)}</span>
-      <input class="o-amt" inputmode="decimal" placeholder="—" aria-label="${escHtml(r.name)}, Kč za rok" value="${r.amount != null ? Number(r.amount).toLocaleString('cs-CZ') : ''}" onchange="saveOther(this)">
+      <input class="o-amt" inputmode="decimal" placeholder="—" aria-label="${escHtml(r.name)}, Kč za rok" value="${r.amount != null ? Number(r.amount).toLocaleString('cs-CZ') : ''}" onchange="const el=this;setTimeout(()=>saveOther(el))">
       <span class="o-kc">Kč</span>
-      <select aria-label="Jak často" onchange="saveOther(this)">${Object.entries(INC_FREQ).map(([k, v]) => `<option value="${k}"${Number(k) === (r.freq || 1) ? ' selected' : ''}>${v}</option>`).join('')}</select></div>`).join('');
+      <select aria-label="Jak často" onchange="const el=this;setTimeout(()=>saveOther(el))">${Object.entries(INC_FREQ).map(([k, v]) => `<option value="${k}"${Number(k) === (r.freq || 1) ? ' selected' : ''}>${v}</option>`).join('')}</select></div>`).join('');
   renderIncome();
 }
 function saveOther(el){
