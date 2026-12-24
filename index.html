@@ -236,7 +236,8 @@ canvas.small-chart{width:100%!important;height:100%!important}
 .o-row input{font-size:.8rem;text-align:right}
 .o-row select{font-size:.62rem;padding:4px}
 .o-kc{font-size:.6rem;color:var(--muted)}
-.f-val{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}
+.f-val{padding:4px 12px 8px}
+.f-in{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;flex-wrap:wrap}
 .f-val label{display:flex;align-items:center;gap:6px;font-size:.62rem;color:var(--muted)}
 .f-val input{width:9em;min-height:36px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.85rem;text-align:right}
 .f-val small{font-size:.58rem;color:var(--muted)}
@@ -1342,7 +1343,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v16.6';
+const APP_VERSION = 'v16.7';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -5069,7 +5070,8 @@ function renderFunds(){
     const hist = i.ref ? `<div class="f-hist">${i.ref.hist.map(h => `<span>${h.fy}</span><span>${h.ps ? bFmt(h.ps, h.ps < 0.1 ? 4 : 2, 'Kč') : 'bez výplaty' + (h.note ? ' (' + escHtml(h.note) + ')' : '')}</span><span>${h.ps ? fmtPc(h.y) : ''}</span>`).join('')}</div>` : '';
     return `<div class="b-item"><div class="b-head" style="cursor:default"><span class="b-name">${escHtml(f.name)}</span><span class="b-num">${fmtKc(i.value)}</span>
       <span class="b-sub">${bFmt(f.units, 0, 'ks')} × ${bFmt(i.nav, 4, 'Kč')}${i.navDate ? ' k ' + bDate(i.navDate) : ''}${f.platform ? ' · ' + escHtml(f.platform) : ''}</span><span class="b-sub r">dividenda ročně<br>${i.net ? fmtKc(i.net) + ' čistě' : '—'}</span></div>
-      <div class="f-val"><label>Hodnota podle banky<input inputmode="decimal" value="${Math.round(i.value * 100) / 100}" onchange="const v=this.value;setTimeout(()=>setFundValue('${f.id}', v))"><span>Kč</span></label><small>${i.navDate ? 'k ' + bDate(i.navDate) : ''}${i.auto ? ' · automaticky' : ''}</small></div>
+      <div class="f-val"><div class="f-in"><label>Hodnota podle banky<input inputmode="decimal" value="${Math.round(i.value * 100) / 100}" onchange="const v=this.value;setTimeout(()=>setFundValue('${f.id}', v))"><span>Kč</span></label><small>${i.navDate ? 'k ' + bDate(i.navDate) : ''}${i.auto ? ' · automaticky' : ''}</small></div>
+      <div class="f-in"><label>Dividenda přijatá na účet<input inputmode="decimal" placeholder="—" value="${f.paidLast || ''}" onchange="const v=this.value;setTimeout(()=>setFundPaid('${f.id}', v))"><span>Kč</span></label><small>${f.paidLast ? 'za rok ' + (f.paidDate ? f.paidDate.slice(0, 4) : '') + ' · počítá se do příjmu' : 'zadej, co ti skutečně přišlo'}</small></div></div>
       <div class="b-detail"><div class="b-dgrid">
       ${L ? it('Poslední dividenda', bFmt(L.ps, 6, 'Kč/ks'), (L.pay ? 'vyplaceno ' + bDate(L.pay) : '') + (L.rec ? '<br>rozhodný den ' + bDate(L.rec) : '')) : ''}
       ${L ? '' : it('Dividenda', 'neznámá', 'doplň ji v Upravit')}
@@ -5118,6 +5120,12 @@ function setFundValue(id, v){
   if(!(val > 0)){ toast('Zadej hodnotu v Kč'); renderFunds(); return; }
   try{ putBond(cleanFund({...b, value:val, navDate:bToday()}, b.id, 0)); toast('Hodnota fondu uložena'); }
   catch(e){ toast(e.message); }
+}
+function setFundPaid(id, v){
+  const b = bondsAll.find(x => x.id === id && !x.deleted); if(!b) return;
+  const val = bNum(v), r = {...b};
+  if(val == null) delete r.paidLast; else if(!(val >= 0)){ toast('Zadej částku v Kč'); renderFunds(); return; } else { r.paidLast = val; const L = fundInfo(b).last; r.paidDate = b.paidDate || (L && L.pay) || bToday(); }
+  try{ putBond(cleanFund(r, b.id, 0)); toast('Uloženo'); }catch(e){ toast(e.message); }
 }
 function deleteFund(){
   const b = bondsAll.find(x => x.id === fundEditId);
