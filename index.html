@@ -1343,7 +1343,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v16.7';
+const APP_VERSION = 'v16.8';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -2004,7 +2004,7 @@ const divMonths = {
   PFLT: [1,2,3,4,5,6,7,8,9,10,11,12], // měsíčně
   ARCC: [3,6,9,12],                    // čtvrtletně: březen, červen, září, prosinec
   CSWC: [1,2,3,4,5,6,7,8,9,10,11,12], // měsíčně (od července 2025)
-  HTGC: [3,6,9,12],                    // čtvrtletně: březen, červen, září (srpen/listopad historicky, nyní kvart.)
+  HTGC: [2,5,8,11],                    // čtvrtletně: únor, květen, srpen, listopad (podle výpisu XTB 2026)
   MAIN: [1,2,3,4,5,6,7,8,9,10,11,12], // měsíčně
   // REIT
   O:    [1,2,3,4,5,6,7,8,9,10,11,12], // měsíčně
@@ -2093,7 +2093,20 @@ let fetchBusy = false;
 let yfData = {};
 
 function getPrice(t){ return prices[t]||portfolio.fallback[t]||0; }
-function getDPS(t){ return dividendData[t]||0; }
+// Příplatky (supplemental) na akcii podle skutečných výplat ve výpisu XTB 2026 – nad pravidelnou dividendu
+const DIV_EXTRA = {
+  HTGC: {m:[2,5,8,11], ps:0.07},                 // 0,40 základ + 0,07 příplatek, vyplácené společně
+  CSWC: {m:[3,6,9,12], ps:0.06},                 // čtvrtletní příplatek
+  MAIN: {m:[3,6,9,12], ps:0.30},                 // čtvrtletní příplatek
+  PFLT: {m:[1,2,3,4,5,6,7,8,9,10,11,12], ps:0.0033} // měsíční doplatek od 7/2026
+};
+const divExtraAnnual = t => DIV_EXTRA[t] ? DIV_EXTRA[t].ps * DIV_EXTRA[t].m.length : 0;
+// Výplata na akcii v daném měsíci (1–12): pravidelná část + příplatek
+function divPerShareInMonth(t, m){
+  const months = divMonths[t] || [1,4,7,10], dps = dividendData[t] || 0, x = DIV_EXTRA[t];
+  return (months.includes(m) && months.length ? dps / months.length : 0) + (x && x.m.includes(m) ? x.ps : 0);
+}
+function getDPS(t){ return (dividendData[t]||0) + divExtraAnnual(t); }
 // Cena / NAV: z posledního známého NAV na akcii a aktuální ceny; bez NAV zůstává uložený poměr
 function pNavOf(t){
   const f = fundamentals[t] || {}, p = getPrice(t);
@@ -2295,12 +2308,8 @@ function saveDividendHistory(history){ try{ localStorage.setItem(STORAGE_DIV_HIS
 function calculateMonthlyDividends(){
   const monthly = [0,0,0,0,0,0,0,0,0,0,0,0];
   for(let t of portfolio.tickers){
-    const dps = dividendData[t] || 0;
-    const months = divMonths[t] || [1,4,7,10];
     const shares = portfolio.qty[t] || 0;
-    if(months.length === 0) continue;
-    const paymentPerPeriod = (dps / months.length) * shares;
-    for(let m of months) monthly[m-1] += paymentPerPeriod;
+    for(let m = 1; m <= 12; m++) monthly[m-1] += divPerShareInMonth(t, m) * shares;
   }
   return monthly;
 }
@@ -2401,16 +2410,14 @@ function renderDividendCalendar(){
   const calData = Array.from({length:12}, () => ({ gross: 0, net: 0, tickers: [] }));
 
   for(const t of portfolio.tickers){
-    const dps = dividendData[t] || 0;
-    const months = divMonths[t] || [1,4,7,10];
     const shares = portfolio.qty[t] || 0;
-    if(!months.length || !dps || !shares) continue;
-    const paymentPerPeriod = (dps / months.length) * shares;
-    for(const m of months){
-      const idx = m - 1;
-      calData[idx].gross += paymentPerPeriod;
-      calData[idx].net   += paymentPerPeriod * 0.85;
-      calData[idx].tickers.push({ t, amount: paymentPerPeriod });
+    if(!shares) continue;
+    for(let m = 1; m <= 12; m++){
+      const pay = divPerShareInMonth(t, m) * shares;
+      if(!(pay > 0)) continue;
+      calData[m-1].gross += pay;
+      calData[m-1].net   += pay * 0.85;
+      calData[m-1].tickers.push({ t, amount: pay });
     }
   }
 
@@ -2758,7 +2765,7 @@ function renderDetail(t){
   const betaColor = f.beta==null?'var(--muted)':f.beta<0.8?'var(--green)':f.beta<1.2?'var(--yellow)':'var(--red)';
   const pbColor   = f.pb==null?'var(--muted)':f.pb<1.2?'var(--green)':f.pb<2?'var(--yellow)':'var(--red)';
 
-  const annualDiv=(dividendData[t]||0)*(portfolio.qty[t]||0);
+  const annualDiv=getDPS(t)*(portfolio.qty[t]||0);
   const posVal=(portfolio.qty[t]||0)*price;
   const growthPct=((dividendGrowth[t]||0.03)*100).toFixed(1);
   const s=calculateScore(t);
