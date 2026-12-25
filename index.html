@@ -1350,7 +1350,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v17.1';
+const APP_VERSION = 'v17.2';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1658,19 +1658,31 @@ Data (JSON): ${JSON.stringify(data)}`;
   }
 }
 function saveGeminiKey(){
-  const v = document.getElementById('geminiKeyInput').value.trim();
+  const inp = document.getElementById('geminiKeyInput');
+  // vložený text často nese mezery, zalomení nebo neviditelné znaky – ty fetch shodí s „Failed to fetch“
+  const v = inp.value.replace(/[^\x21-\x7E]/g, '');
+  inp.value = v;
   if(v) localStorage.setItem(GEMINI_KEY_LS, v); else localStorage.removeItem(GEMINI_KEY_LS);
   localStorage.removeItem(GEMINI_MODEL_LS);
-  document.getElementById('geminiStatus').textContent = v ? 'Klíč uložen v tomto zařízení.' : 'Klíč odstraněn.';
+  const odd = v && !/^AIza[\w-]{35}$/.test(v);
+  document.getElementById('geminiStatus').textContent = !v ? 'Klíč odstraněn.'
+    : odd ? `Uloženo, ale klíč nevypadá obvykle (${v.length} znaků, má začínat „AIza“ a mít 39 znaků). Zkopíruj z AI Studia jen samotný klíč.`
+    : 'Klíč uložen v tomto zařízení.';
+  return !odd;
 }
 async function testGemini(){
   const st = document.getElementById('geminiStatus');
-  saveGeminiKey();
+  const ok = saveGeminiKey();
+  const note = ok ? '' : ' ' + st.textContent;
   st.textContent = 'Zkouším…';
   try{
     const r = await geminiAsk('Odpověz jedním slovem: funguje');
     st.textContent = 'Funguje ✓ · model ' + r.model;
-  }catch(e){ st.textContent = 'Chyba: ' + e.message; }
+  }catch(e){
+    st.textContent = (e instanceof TypeError || /fetch/i.test(e.message))
+      ? 'Google neodpověděl (síť nebo neplatný klíč). Zkontroluj klíč a připojení, případně vypni VPN / blokování reklam.' + note
+      : 'Chyba: ' + e.message + note;
+  }
 }
 
 // ── Šifrování data.json (AES-256-GCM, klíč z hesla přes PBKDF2) ──
