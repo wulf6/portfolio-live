@@ -779,9 +779,9 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 @media(min-width:1024px){
   html.tablet .main-grid{grid-template-columns:minmax(0,1fr)!important}
   /* dva nezávislé sloupce (bez prázdných děr vedle dlouhých karet) */
-  html.tablet .side-stack{display:block!important;columns:2;column-gap:10px}
-  html.tablet .side-stack>*{break-inside:avoid;-webkit-column-break-inside:avoid;display:block;width:100%;margin:0 0 10px}
-  html.tablet .side-stack>.tab-hidden{display:none!important}
+  /* zděná mozaika: každá karta jde do kratšího sloupce (výšky dopočítává masonry() v JS) */
+  html.tablet .side-stack{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:2px;grid-auto-flow:row dense;column-gap:10px;row-gap:0;align-items:start}
+  html.tablet .side-stack>*{margin:0 0 10px;grid-column:auto!important}
   html.tablet .main-grid,html.tablet .kpi-row{max-width:1400px;margin-left:auto;margin-right:auto}
 }
 .nb-bud{display:flex;align-items:center;gap:6px;font-size:.66rem;color:var(--muted)}
@@ -1355,7 +1355,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v17.4';
+const APP_VERSION = 'v17.5';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -2018,6 +2018,7 @@ function tabMode(){ return window.innerWidth < 1024 || document.documentElement.
 function setTab(name){
   document.body.dataset.tab = name;
   document.querySelectorAll('[data-tab-of]').forEach(el => el.classList.toggle('tab-hidden', !el.dataset.tabOf.split(' ').includes(name)));
+  if(typeof masonry === 'function') requestAnimationFrame(masonry);
   document.querySelectorAll('.bnav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   try{ localStorage.setItem('activeTab', name); }catch(e){}
   if(tabMode()) window.scrollTo(0, 0);
@@ -5199,6 +5200,21 @@ function saveOther(el){
     putBond(b);
   }catch(e){ toast(e.message); }
 }
+
+// ── Mozaika karet na širokém tabletu/PC: karta se vloží do kratšího ze dvou sloupců ──
+const _masonRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => requestAnimationFrame(masonry)) : null;
+function masonry(){
+  const wide = document.documentElement.classList.contains('tablet') && innerWidth >= 1024;
+  document.querySelectorAll('.side-stack').forEach(st => {
+    [...st.children].forEach(el => {
+      if(_masonRO && !el._mason){ _masonRO.observe(el); el._mason = 1; }
+      const h = el.offsetHeight;
+      el.style.gridRowEnd = wide && h ? 'span ' + Math.ceil((h + 10) / 2) : '';
+    });
+  });
+}
+addEventListener('resize', () => requestAnimationFrame(masonry));
+setTimeout(masonry, 300);
 
 loadBonds();
 renderBonds();
