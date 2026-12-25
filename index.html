@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
 // Tablet poznáme podle dotykového ovládání, ne podle šířky – jinak by na šířku dostal vzhled pro počítač
-if(/Android|iPad/.test(navigator.userAgent) || matchMedia('(pointer:coarse)').matches) document.documentElement.classList.add('tablet');
+document.documentElement.classList.add('tablet');   // PC, tablet i telefon: stejné záložky se spodní lištou
 </script>
 <style>
 html { font-size: 110% }
@@ -778,6 +778,7 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
   html.tablet .main-grid{grid-template-columns:minmax(0,1fr)!important}
   html.tablet .side-stack{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start}
   html.tablet .side-stack .card{grid-column:auto!important}
+  html.tablet .main-grid,html.tablet .kpi-row{max-width:1400px;margin-left:auto;margin-right:auto}
 }
 .nb-bud{display:flex;align-items:center;gap:6px;font-size:.66rem;color:var(--muted)}
 .nb-bud input{width:76px;min-height:38px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
@@ -1343,7 +1344,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v16.8';
+const APP_VERSION = 'v16.9';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
