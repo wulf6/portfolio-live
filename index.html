@@ -236,6 +236,7 @@ canvas.small-chart{width:100%!important;height:100%!important}
 .o-row input{font-size:.8rem;text-align:right;padding:4px 6px}
 @media(max-width:520px){.o-row{grid-template-columns:minmax(0,1fr) auto minmax(0,6.5rem);gap:4px 6px}.o-name{grid-column:1/-1}}
 .o-row select{font-size:.62rem;padding:4px}
+.o-sum{grid-column:1/-1;text-align:right;font-size:.56rem;color:var(--muted);margin-top:-2px}
 .o-kc{font-size:.6rem;color:var(--muted)}
 .f-val{padding:4px 12px 8px}
 .f-in{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;flex-wrap:wrap}
@@ -1360,7 +1361,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v17.7';
+const APP_VERSION = 'v17.8';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -4893,7 +4894,7 @@ function renderIncome(){
   const cup = bondIncome(bonds(), t, bAddMonths(t, 12)) / 12;
   const div = f.rate ? divUsd * f.rate : null;
   const fl = funds(), fnd = fl.reduce((a, x) => a + (fundInfo(x).net || 0), 0) / 12;
-  const oth = incs().reduce((a, x) => a + (x.amount || 0), 0) / 12;
+  const oth = incs().reduce((a, x) => a + incYear(x), 0) / 12;
   const sum = div == null ? null : div + cup + fnd + oth;
   box.innerHTML = `<div class="b-inc"><span>Dividendy <span class="b-sub">${fmtUSD(divUsd)}</span></span><span>${fmtKc(div)}</span></div>
     <div class="b-inc"><span>Kupony na 12 měsíců dopředu</span><span>${fmtKc(cup)}</span></div>
@@ -5176,6 +5177,8 @@ function deleteFund(){
 
 // ── Další příjmy (FVE, pachtovné, družstvo) – ručně zadané částky, synchronizují se s dluhopisy ──
 const OTHER_INC = [{id:'inc-fve', name:'FVE', hint:'prodej elektřiny / úspora'}, {id:'inc-pacht', name:'Pachtovné', hint:'pacht pozemků'}, {id:'inc-druzstvo', name:'Výnos z družstva', hint:'podíl na zisku'}, {id:'inc-najem', name:'Nájem z bytu', hint:'pronájem'}];
+// Částka je za jednu výplatu: ročně ×1, pololetně ×2, čtvrtletně ×4, měsíčně ×12
+const incYear = x => (x.amount || 0) * (Number(x.freq) || 1);
 const INC_FREQ = {12:'měsíčně', 4:'čtvrtletně', 2:'pololetně', 1:'ročně'};
 function cleanInc(r, id, updated){
   const b = {id, updated, kind:'inc'}, name = String(r.name || '').trim().slice(0, 60);
@@ -5190,11 +5193,12 @@ function cleanInc(r, id, updated){
 function renderOther(){
   const box = document.getElementById('otherBox'); if(!box) return;
   const have = incs(), rows = [...OTHER_INC.map(p => have.find(x => x.id === p.id) || {id:p.id, name:p.name}), ...have.filter(x => !OTHER_INC.some(p => p.id === x.id))];
-  box.innerHTML = '<div class="o-head"><span>Další příjmy</span><span>čistě za rok</span></div>' + rows.map(r => `<div class="o-row" data-o="${r.id}">
+  box.innerHTML = '<div class="o-head"><span>Další příjmy</span><span>čistá částka za jednu výplatu</span></div>' + rows.map(r => `<div class="o-row" data-o="${r.id}">
       <span class="o-name">${escHtml(r.name)}</span>
-      <input class="o-amt" inputmode="decimal" placeholder="—" aria-label="${escHtml(r.name)}, Kč za rok" value="${r.amount != null ? Number(r.amount).toLocaleString('cs-CZ') : ''}" onchange="const el=this;setTimeout(()=>saveOther(el))">
+      <input class="o-amt" inputmode="decimal" placeholder="—" aria-label="${escHtml(r.name)}, Kč za jednu výplatu" value="${r.amount != null ? Number(r.amount).toLocaleString('cs-CZ') : ''}" onchange="const el=this;setTimeout(()=>saveOther(el))">
       <span class="o-kc">Kč</span>
-      <select aria-label="Jak často" onchange="const el=this;setTimeout(()=>saveOther(el))">${Object.entries(INC_FREQ).map(([k, v]) => `<option value="${k}"${Number(k) === (r.freq || 1) ? ' selected' : ''}>${v}</option>`).join('')}</select></div>`).join('');
+      <select aria-label="Jak často" onchange="const el=this;setTimeout(()=>saveOther(el))">${Object.entries(INC_FREQ).map(([k, v]) => `<option value="${k}"${Number(k) === (r.freq || 1) ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      ${r.amount ? `<span class="o-sum">= ${fmtKc(incYear(r))} za rok · ${fmtKc(incYear(r) / 12)} měsíčně</span>` : ''}</div>`).join('');
   renderIncome();
 }
 function saveOther(el){
