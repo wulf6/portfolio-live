@@ -230,17 +230,19 @@ canvas.small-chart{width:100%!important;height:100%!important}
 .modal-overlay.open{display:flex}
 .o-box{padding-top:0}
 .o-head{display:flex;justify-content:space-between;font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 0 4px;border-top:1px solid var(--border)}
-.o-row{display:grid;grid-template-columns:minmax(0,1fr) 7em auto 6.6em;gap:6px;align-items:center;padding:3px 0}
-.o-name{font-size:.68rem}
+.o-row{display:grid;grid-template-columns:minmax(6.5rem,1fr) 6rem auto 5.6rem;gap:6px;align-items:center;padding:3px 0}
+.o-name{font-size:.68rem;line-height:1.25;overflow-wrap:anywhere}
 .o-row input,.o-row select{min-height:36px;width:100%;min-width:0;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
-.o-row input{font-size:.8rem;text-align:right}
+.o-row input{font-size:.8rem;text-align:right;padding:4px 6px}
+@media(max-width:380px){.o-row{grid-template-columns:minmax(5.6rem,1fr) 5.4rem auto 5rem;gap:4px}}
 .o-row select{font-size:.62rem;padding:4px}
 .o-kc{font-size:.6rem;color:var(--muted)}
 .f-val{padding:4px 12px 8px}
 .f-in{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;flex-wrap:wrap}
-.f-val label{display:flex;align-items:center;gap:6px;font-size:.62rem;color:var(--muted)}
-.f-val input{width:9em;min-height:36px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.85rem;text-align:right}
-.f-val small{font-size:.58rem;color:var(--muted)}
+.f-val label{display:grid;grid-template-columns:minmax(0,1fr) 9em auto;align-items:center;gap:6px;width:100%;font-size:.62rem;color:var(--muted)}
+.f-lbl{line-height:1.25}
+.f-val input{width:100%;min-height:36px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.85rem;text-align:right}
+.f-val small{font-size:.58rem;color:var(--muted);width:100%;text-align:right}
 .f-hist{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;font-family:var(--font-mono);font-size:.62rem;padding:6px 12px;color:var(--muted)}
 .f-hist span:nth-child(3n+2){text-align:right}
 .modal{
@@ -1047,12 +1049,16 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 </div>
 <div class="modal-overlay" id="bondImOverlay" onclick="if(event.target===this)closeBondImport()">
   <div class="modal sheet">
-    <div class="sheet-head"><h3>Import a záloha dluhopisů</h3><button class="x" onclick="closeBondImport()" aria-label="Zavřít">✕</button></div>
-    <label class="set-col">Soubor se zálohou (.json)<input type="file" id="bImFile" accept=".json,application/json" onchange="readBondFile(this)"></label>
-    <label class="set-col">nebo vlož jeho obsah<textarea id="bImText" rows="4" oninput="previewBondImport()"></textarea></label>
+    <div class="sheet-head"><h3>Záloha do souboru</h3><button class="x" onclick="closeBondImport()" aria-label="Zavřít">✕</button></div>
+    <p class="lead-s">Dluhopisy, podílové fondy a další příjmy v jednom souboru. Hodí se pro jistotu nebo pro přenos bez synchronizace. Připojená zařízení to nepotřebují – sjednocují se sama.</p>
+    <h4>1. Uložit z tohoto zařízení</h4>
+    <div class="row-btns"><button class="btn2" onclick="exportBonds()">Uložit zálohu do souboru</button></div>
+    <h4>2. Nahrát do tohoto zařízení</h4>
+    <label class="set-col">Vyber soubor se zálohou (.json)<input type="file" id="bImFile" accept=".json,application/json" onchange="readBondFile(this)"></label>
+    <label class="set-col">nebo vlož jeho obsah<textarea id="bImText" rows="3" oninput="previewBondImport()"></textarea></label>
     <div class="muted-s" id="bImInfo" role="status"></div>
-    <div class="row-btns"><button class="btn2 pri" id="bImGo" style="display:none" onclick="applyBondImport()">Importovat</button><button class="btn2" onclick="exportBonds()">Stáhnout zálohu</button></div>
-    <p class="b-note">Záloha není šifrovaná. Neukládej ji do veřejného repozitáře.</p>
+    <div class="row-btns"><button class="btn2 pri" id="bImGo" style="display:none" onclick="applyBondImport()">Nahrát ze zálohy</button></div>
+    <p class="b-note">Nahrání nic nesmaže – jen přidá nové položky a přepíše ty se stejným ID. Soubor není šifrovaný, nedávej ho do veřejného repozitáře.</p>
   </div>
 </div>
 
@@ -1303,7 +1309,7 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
       <div class="b-stack">
         <div class="card">
           <div class="card-header"><span class="card-title">Dluhopisy</span>
-            <div class="b-tools"><button class="btn2" onclick="openBondImport()">Import / záloha</button><button class="btn2 pri" onclick="openBondForm()">Přidat</button></div>
+            <div class="b-tools"><button class="btn2" onclick="openBondImport()">Záloha</button><button class="btn2 pri" onclick="openBondForm()">Přidat</button></div>
           </div>
           <div class="b-sync" id="bSync"></div>
           <div id="bList"></div>
@@ -1344,7 +1350,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v17.0';
+const APP_VERSION = 'v17.1';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -5006,7 +5012,7 @@ function previewBondImport(){
     if(!Array.isArray(l) || !l.length) throw new Error('V souboru nejsou žádné dluhopisy ani fondy.');
     _bondImport = l.filter(x => x && !x.deleted).map(cleanBond);
     const upd = _bondImport.filter(x => allItems().some(b => b.id === x.id)).length;
-    info.textContent = `Nové: ${_bondImport.length - upd}, přepíše se: ${upd}`;
+    info.textContent = `V souboru: ${_bondImport.length} položek – nových ${_bondImport.length - upd}, přepíše se ${upd}`;
     go.style.display = '';
   }catch(e){ info.textContent = e.message; }
 }
@@ -5078,8 +5084,8 @@ function renderFunds(){
     const hist = i.ref ? `<div class="f-hist">${i.ref.hist.map(h => `<span>${h.fy}</span><span>${h.ps ? bFmt(h.ps, h.ps < 0.1 ? 4 : 2, 'Kč') : 'bez výplaty' + (h.note ? ' (' + escHtml(h.note) + ')' : '')}</span><span>${h.ps ? fmtPc(h.y) : ''}</span>`).join('')}</div>` : '';
     return `<div class="b-item"><div class="b-head" style="cursor:default"><span class="b-name">${escHtml(f.name)}</span><span class="b-num">${fmtKc(i.value)}</span>
       <span class="b-sub">${bFmt(f.units, 0, 'ks')} × ${bFmt(i.nav, 4, 'Kč')}${i.navDate ? ' k ' + bDate(i.navDate) : ''}${f.platform ? ' · ' + escHtml(f.platform) : ''}</span><span class="b-sub r">dividenda ročně<br>${i.net ? fmtKc(i.net) + ' čistě' : '—'}</span></div>
-      <div class="f-val"><div class="f-in"><label>Hodnota podle banky<input inputmode="decimal" value="${Math.round(i.value * 100) / 100}" onchange="const v=this.value;setTimeout(()=>setFundValue('${f.id}', v))"><span>Kč</span></label><small>${i.navDate ? 'k ' + bDate(i.navDate) : ''}${i.auto ? ' · automaticky' : ''}</small></div>
-      <div class="f-in"><label>Dividenda přijatá na účet<input inputmode="decimal" placeholder="—" value="${f.paidLast || ''}" onchange="const v=this.value;setTimeout(()=>setFundPaid('${f.id}', v))"><span>Kč</span></label><small>${f.paidLast ? 'za rok ' + (f.paidDate ? f.paidDate.slice(0, 4) : '') + ' · počítá se do příjmu' : 'zadej, co ti skutečně přišlo'}</small></div></div>
+      <div class="f-val"><div class="f-in"><label><span class="f-lbl">Hodnota podle banky</span><input inputmode="decimal" value="${(Math.round(i.value * 100) / 100).toLocaleString('cs-CZ')}" onchange="const v=this.value;setTimeout(()=>setFundValue('${f.id}', v))"><span>Kč</span></label><small>${i.navDate ? 'k ' + bDate(i.navDate) : ''}${i.auto ? ' · automaticky' : ''}</small></div>
+      <div class="f-in"><label><span class="f-lbl">Dividenda přijatá na účet</span><input inputmode="decimal" placeholder="—" value="${f.paidLast ? f.paidLast.toLocaleString('cs-CZ') : ''}" onchange="const v=this.value;setTimeout(()=>setFundPaid('${f.id}', v))"><span>Kč</span></label><small>${f.paidLast ? 'za rok ' + (f.paidDate ? f.paidDate.slice(0, 4) : '') + ' · počítá se do příjmu' : 'zadej, co ti skutečně přišlo'}</small></div></div>
       <div class="b-detail"><div class="b-dgrid">
       ${L ? it('Poslední dividenda', bFmt(L.ps, 6, 'Kč/ks'), (L.pay ? 'vyplaceno ' + bDate(L.pay) : '') + (L.rec ? '<br>rozhodný den ' + bDate(L.rec) : '')) : ''}
       ${L ? '' : it('Dividenda', 'neznámá', 'doplň ji v Upravit')}
