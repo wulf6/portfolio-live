@@ -923,8 +923,8 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 
     <div class="set-sec">Synchronizace</div>
     <div class="set-row"><span>GitHub<small id="setSyncState">—</small></span><button class="btn2" onclick="closeSettings();openGhModal()">Nastavit</button></div>
-    <div class="set-row"><span>Přenést na jiné zařízení<small>QR kód s tokenem, klíči a heslem k datům</small></span><button class="btn2" onclick="closeSettings();openTransfer()">Zobrazit QR</button></div>
-    <div class="set-row"><span>Načíst z jiného zařízení<small>naskenovat QR nebo vložit kód</small></span><button class="btn2" onclick="closeSettings();openImport()">Načíst</button></div>
+    <div class="set-row"><span>Připojit další zařízení<small>ukáže QR s přístupem (ne data) – na druhém zařízení ho naskenuj</small></span><button class="btn2" onclick="closeSettings();openTransfer()">Ukázat QR</button></div>
+    <div class="set-row"><span>Připojit toto zařízení<small>naskenuj QR z už připojeného zařízení – pak se data všude sjednotí</small></span><button class="btn2" onclick="closeSettings();openImport()">Skenovat QR</button></div>
 
     <div class="set-sec" id="setKeys">Klíče a šifrování</div>
     <div class="set-col">
@@ -960,7 +960,7 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
   <div class="modal sheet">
     <div class="sheet-head"><h3>Propojit zařízení</h3><button class="x" onclick="closeWizard(true)" aria-label="Zavřít">✕</button></div>
     <p class="lead-s">Portfolio se načítá z GitHubu (<b id="wizRepo">repozitář</b>). Bez propojení ho tady jen čtete – změny se neuloží na ostatní zařízení.</p>
-    <button class="wiz-opt" onclick="closeWizard(true);openImport()"><b>Mám aplikaci propojenou jinde</b><span>Na druhém zařízení otevři Nastavení → Přenést na jiné zařízení a naskenuj QR nebo vlož kód.</span></button>
+    <button class="wiz-opt" onclick="closeWizard(true);openImport()"><b>Mám aplikaci propojenou jinde</b><span>Na připojeném zařízení otevři Nastavení → Připojit další zařízení a QR naskenuj tady.</span></button>
     <button class="wiz-opt" onclick="closeWizard(true);openGhModal()"><b>Zadat GitHub token</b><span>Jednorázově vytvoř token s právem Contents: Read &amp; Write.</span></button>
     <button class="wiz-opt" onclick="closeWizard(true)"><b>Teď ne</b><span>Data se jen zobrazí. Propojit můžeš kdykoli přes ☁️ nahoře.</span></button>
   </div>
@@ -969,8 +969,8 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 <!-- Přenos na jiné zařízení -->
 <div class="modal-overlay" id="trOverlay" onclick="if(event.target===this)closeTransfer()">
   <div class="modal sheet">
-    <div class="sheet-head"><h3>Přenést na jiné zařízení</h3><button class="x" onclick="closeTransfer()" aria-label="Zavřít">✕</button></div>
-    <p class="lead-s">Naskenuj QR telefonem (fotoaparátem nebo v aplikaci přes Načíst z jiného zařízení), nebo zkopíruj kód a vlož ho tam.</p>
+    <div class="sheet-head"><h3>Připojit další zařízení</h3><button class="x" onclick="closeTransfer()" aria-label="Zavřít">✕</button></div>
+    <p class="lead-s">QR nese jen přístup ke GitHubu a heslo, ne data. Na druhém zařízení dej Nastavení → Připojit toto zařízení → Skenovat QR. Pak si obě zařízení data navzájem doplní přes GitHub – nic se nepřepíše ani nesmaže.</p>
     <div id="trQr" class="qr-box"></div>
     <textarea id="trCode" readonly rows="3"></textarea>
     <div class="row-btns"><button class="btn2 pri" onclick="copyTransfer()">Kopírovat kód</button><button class="btn2" onclick="closeTransfer()">Hotovo</button></div>
@@ -981,7 +981,7 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 <!-- Načíst z jiného zařízení -->
 <div class="modal-overlay" id="imOverlay" onclick="if(event.target===this)closeImport()">
   <div class="modal sheet">
-    <div class="sheet-head"><h3>Načíst z jiného zařízení</h3><button class="x" onclick="closeImport()" aria-label="Zavřít">✕</button></div>
+    <div class="sheet-head"><h3>Připojit toto zařízení</h3><button class="x" onclick="closeImport()" aria-label="Zavřít">✕</button></div>
     <video id="imVideo" playsinline muted style="display:none"></video>
     <button class="btn2" id="imScanBtn" onclick="startScan()">Naskenovat QR kód</button>
     <label for="imCode" class="lab-s">nebo vlož kód</label>
@@ -1344,7 +1344,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v16.9';
+const APP_VERSION = 'v17.0';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1883,7 +1883,7 @@ function applyImport(){
   _lockedToastShown = false;
   localStorage.setItem('syncWizardDone', '1');
   closeImport();
-  toast('Nastavení načteno');
+  toast('Zařízení připojeno – data se sjednocují přes GitHub');
   updateApiKeyPill();
   if(ghConfigured()){ ghPull(true); startGhPolling(); } else loadPublicData(true);
   syncBonds();
