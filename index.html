@@ -1355,7 +1355,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v17.5';
+const APP_VERSION = 'v17.6';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -4893,7 +4893,7 @@ function renderIncome(){
   box.innerHTML = `<div class="b-inc"><span>Dividendy <span class="b-sub">${fmtUSD(divUsd)}</span></span><span>${fmtKc(div)}</span></div>
     <div class="b-inc"><span>Kupony na 12 měsíců dopředu</span><span>${fmtKc(cup)}</span></div>
     ${fl.length ? `<div class="b-inc"><span>Fondy <span class="b-sub">podle poslední výplaty</span></span><span>${fmtKc(fnd)}</span></div>` : ''}
-    ${oth ? `<div class="b-inc"><span>Další příjmy <span class="b-sub">FVE, pacht, družstvo</span></span><span>${fmtKc(oth)}</span></div>` : ''}
+    ${oth ? `<div class="b-inc"><span>Další příjmy <span class="b-sub">FVE, pacht, družstvo, nájem</span></span><span>${fmtKc(oth)}</span></div>` : ''}
     <div class="b-inc t"><span>Celkem měsíčně</span><span>${sum == null ? '—' : fmtKc(sum)}</span></div>
     <div class="b-inc" style="padding-top:0"><span class="b-sub">Celkem za rok</span><span class="b-sub">${sum == null ? '—' : fmtKc(sum * 12)}</span></div>
     <div class="b-fx"><label for="fxIn">Kurz USD/CZK</label><input id="fxIn" inputmode="decimal" value="${f.rate ? String(f.rate).replace('.', ',') : ''}" onchange="setFxManual(this.value)">${f.manual ? 'ručně <button class="btn2" onclick="setFxAuto()">Automaticky</button>' : bValidDate(f.date) ? 'z ' + bDate(f.date) : 'stahuje se, nebo ho zadej ručně'}</div>`;
@@ -5170,7 +5170,7 @@ function deleteFund(){
 }
 
 // ── Další příjmy (FVE, pachtovné, družstvo) – ručně zadané částky, synchronizují se s dluhopisy ──
-const OTHER_INC = [{id:'inc-fve', name:'FVE', hint:'prodej elektřiny / úspora'}, {id:'inc-pacht', name:'Pachtovné', hint:'pacht pozemků'}, {id:'inc-druzstvo', name:'Výnos z družstva', hint:'podíl na zisku'}];
+const OTHER_INC = [{id:'inc-fve', name:'FVE', hint:'prodej elektřiny / úspora'}, {id:'inc-pacht', name:'Pachtovné', hint:'pacht pozemků'}, {id:'inc-druzstvo', name:'Výnos z družstva', hint:'podíl na zisku'}, {id:'inc-najem', name:'Nájem z bytu', hint:'pronájem'}];
 const INC_FREQ = {12:'měsíčně', 4:'čtvrtletně', 2:'pololetně', 1:'ročně'};
 function cleanInc(r, id, updated){
   const b = {id, updated, kind:'inc'}, name = String(r.name || '').trim().slice(0, 60);
