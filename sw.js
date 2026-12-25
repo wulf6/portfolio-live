@@ -1,4 +1,4 @@
-const CACHE = 'portfolio-v22';
+const CACHE = 'portfolio-v23';
 const SHELL = [
   './',
   './index.html',

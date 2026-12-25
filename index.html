@@ -1350,7 +1350,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v17.2';
+const APP_VERSION = 'v17.3';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1574,7 +1574,7 @@ async function geminiModel(key){
     const c = JSON.parse(localStorage.getItem(GEMINI_MODEL_LS) || 'null');
     if(c && c.name && Date.now() - c.ts < 7*DAY_MS) return c.name;
   }catch(e){}
-  let name = 'gemini-2.5-flash';
+  let name = 'gemini-flash-latest';   // nové projekty nemusí mít starší modely
   try{
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':key}});
     if(r.ok){
@@ -1595,11 +1595,15 @@ async function geminiAsk(prompt){
   const key = geminiKey();
   if(!key) throw new Error('Chybí Gemini API klíč (Nastavení → AI shrnutí)');
   const model = await geminiModel(key);
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-    method: 'POST',
-    headers: {'Content-Type':'application/json', 'x-goog-api-key':key},
-    body: JSON.stringify({contents:[{role:'user', parts:[{text:prompt}]}], generationConfig:{temperature:0.3}})
-  });
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const body = JSON.stringify({contents:[{role:'user', parts:[{text:prompt}]}], generationConfig:{temperature:0.3}});
+  let r;
+  try{
+    r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':key}, body});
+  }catch(e){
+    // některé sítě/WebView shodí předběžný CORS dotaz – zkus jednoduchý požadavek s klíčem v adrese
+    r = await fetch(url + '?key=' + encodeURIComponent(key), {method:'POST', headers:{'Content-Type':'text/plain'}, body});
+  }
   const d = await r.json().catch(() => ({}));
   if(!r.ok){
     if(r.status === 404) localStorage.removeItem(GEMINI_MODEL_LS);
@@ -1664,9 +1668,9 @@ function saveGeminiKey(){
   inp.value = v;
   if(v) localStorage.setItem(GEMINI_KEY_LS, v); else localStorage.removeItem(GEMINI_KEY_LS);
   localStorage.removeItem(GEMINI_MODEL_LS);
-  const odd = v && !/^AIza[\w-]{35}$/.test(v);
+  const odd = v && !/^AIza[\w-]{35}$/.test(v) && !/^AQ\.[\w.-]{20,}$/.test(v);   // starý formát AIza… i nový AQ.…
   document.getElementById('geminiStatus').textContent = !v ? 'Klíč odstraněn.'
-    : odd ? `Uloženo, ale klíč nevypadá obvykle (${v.length} znaků, má začínat „AIza“ a mít 39 znaků). Zkopíruj z AI Studia jen samotný klíč.`
+    : odd ? `Uloženo, ale klíč nevypadá obvykle (${v.length} znaků, má začínat „AQ.“ nebo „AIza“). Zkopíruj z AI Studia jen samotný klíč.`
     : 'Klíč uložen v tomto zařízení.';
   return !odd;
 }
