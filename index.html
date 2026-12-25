@@ -234,7 +234,7 @@ canvas.small-chart{width:100%!important;height:100%!important}
 .o-name{font-size:.68rem;line-height:1.25;overflow-wrap:anywhere}
 .o-row input,.o-row select{min-height:36px;width:100%;min-width:0;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
 .o-row input{font-size:.8rem;text-align:right;padding:4px 6px}
-@media(max-width:380px){.o-row{grid-template-columns:minmax(5.6rem,1fr) 5.4rem auto 5rem;gap:4px}}
+@media(max-width:520px){.o-row{grid-template-columns:minmax(0,1fr) auto minmax(0,6.5rem);gap:4px 6px}.o-name{grid-column:1/-1}}
 .o-row select{font-size:.62rem;padding:4px}
 .o-kc{font-size:.6rem;color:var(--muted)}
 .f-val{padding:4px 12px 8px}
@@ -778,8 +778,10 @@ html.tablet body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 @media(min-width:1024px){
   html.tablet .main-grid{grid-template-columns:minmax(0,1fr)!important}
-  html.tablet .side-stack{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start}
-  html.tablet .side-stack .card{grid-column:auto!important}
+  /* dva nezávislé sloupce (bez prázdných děr vedle dlouhých karet) */
+  html.tablet .side-stack{display:block!important;columns:2;column-gap:10px}
+  html.tablet .side-stack>*{break-inside:avoid;-webkit-column-break-inside:avoid;display:block;width:100%;margin:0 0 10px}
+  html.tablet .side-stack>.tab-hidden{display:none!important}
   html.tablet .main-grid,html.tablet .kpi-row{max-width:1400px;margin-left:auto;margin-right:auto}
 }
 .nb-bud{display:flex;align-items:center;gap:6px;font-size:.66rem;color:var(--muted)}
@@ -787,6 +789,9 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 .nb-link{background:none;border:0;padding:0;color:var(--text);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .nb-why{font-size:.66rem;color:var(--muted);line-height:1.6;margin-top:10px}.nb-why summary{cursor:pointer;padding:6px 0;font-weight:600;color:var(--text)}.nb-why b{color:var(--text)}
 .b-pay>b{text-align:right}
+/* v17.4 – nic nesmí roztáhnout stránku do šířky (velké písmo na telefonu) */
+.main-grid>*,.side-stack>*,.card,.b-body{min-width:0}
+.side-stack{grid-template-columns:minmax(0,1fr)}
 </style>
 <script>try{var fs=parseFloat(localStorage.getItem('fontScale')||'1');if(fs&&fs!==1)document.documentElement.style.fontSize=(fs*100)+'%';}catch(e){}</script>
 </head>
@@ -1350,7 +1355,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v17.3';
+const APP_VERSION = 'v17.4';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
