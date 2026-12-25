@@ -758,7 +758,7 @@ html.dark .b-form input{color-scheme:dark}
 .b-inc{display:flex;justify-content:space-between;gap:10px;font-size:.74rem;padding:6px 0}
 .b-inc.t{border-top:1px solid var(--border);margin-top:4px;padding-top:10px;font-weight:700;font-size:.9rem}
 .b-fx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.66rem;color:var(--muted);margin-top:8px}
-.b-fx input{width:84px;min-height:38px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
+.b-fx input{width:7.5em;min-height:38px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
 
 /* ═══ v15.3 — odstup lišty od systémových tlačítek telefonu ═══ */
 .bnav{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
@@ -789,6 +789,11 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 .nb-link{background:none;border:0;padding:0;color:var(--text);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .nb-why{font-size:.66rem;color:var(--muted);line-height:1.6;margin-top:10px}.nb-why summary{cursor:pointer;padding:6px 0;font-weight:600;color:var(--text)}.nb-why b{color:var(--text)}
 .b-pay>b{text-align:right}
+/* v17.7 – vyrovnané karty v Dividendách */
+#monthDivCard,#divHistCard{display:flex;flex-direction:column}
+#monthDivCard>.dividend-box{flex:1}
+#divHistCard>.chart-wrap-small{margin-top:auto}
+.cal-wide .cal-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 /* v17.4 – nic nesmí roztáhnout stránku do šířky (velké písmo na telefonu) */
 .main-grid>*,.side-stack>*,.card,.b-body{min-width:0}
 .side-stack{grid-template-columns:minmax(0,1fr)}
@@ -1216,7 +1221,7 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
 
   <div class="side-stack">
 
-    <div class="card" data-tab-of="prehled dividendy">
+    <div class="card" data-tab-of="prehled dividendy" id="monthDivCard">
       <div class="card-header"><span class="card-title">Měsíční dividenda (čistá)</span></div>
       <div class="dividend-box">
         <div class="dividend-label" id="currentMonthLabel">AKTUÁLNÍ MĚSÍC</div>
@@ -1239,7 +1244,7 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
       <div class="b-body" id="fundBox"></div>
     </div>
 
-    <div class="card" data-tab-of="dividendy">
+    <div class="card" data-tab-of="dividendy" id="divHistCard">
       <div class="card-header">
         <span class="card-title">Historie dividend</span>
         <div style="display:flex;gap:4px" id="histFilterBtns">
@@ -1254,7 +1259,7 @@ html.tablet .tab-hidden,html.tablet .desk-only{display:none!important}
       <div class="chart-wrap-small"><canvas id="dividendChart" class="small-chart"></canvas></div>
     </div>
 
-    <div class="card" data-tab-of="dividendy">
+    <div class="card" data-tab-of="dividendy" id="divCalCard">
       <div class="card-header">
         <span class="card-title">Dividendový kalendář</span>
         <span style="font-size:.6rem;color:var(--muted);font-family:var(--font-mono)" id="calYearLabel"></span>
@@ -1355,7 +1360,7 @@ if(typeof Chart === 'undefined'){
 // v14 — JÁDRO: fronta API, cache, obchodní hodiny, čerstvost cen,
 //        Gemini, místní ukládání, přenos nastavení, záložky
 // ═══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v17.6';
+const APP_VERSION = 'v17.7';
 const DAY_MS = 864e5;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -5212,6 +5217,19 @@ function masonry(){
       el.style.gridRowEnd = wide && h ? 'span ' + Math.ceil((h + 10) / 2) : '';
     });
   });
+  // Záložka Dividendy: první dvě karty stejně vysoké vedle sebe, kalendář přes celou šířku
+  const a = document.getElementById('monthDivCard'), b = document.getElementById('divHistCard'), cal = document.getElementById('divCalCard');
+  if(a && b && cal){
+    const divTab = wide && !b.classList.contains('tab-hidden');
+    if(divTab) cal.style.setProperty('grid-column', '1 / -1', 'important'); else cal.style.removeProperty('grid-column');
+    cal.classList.toggle('cal-wide', divTab);
+    a.style.minHeight = b.style.minHeight = '';
+    if(divTab){
+      const m = Math.max(a.offsetHeight, b.offsetHeight);
+      a.style.minHeight = b.style.minHeight = m + 'px';
+      [a, b].forEach(el => el.style.gridRowEnd = 'span ' + Math.ceil((m + 10) / 2));
+    }
+  }
 }
 addEventListener('resize', () => requestAnimationFrame(masonry));
 setTimeout(masonry, 300);
